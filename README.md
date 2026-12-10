@@ -77,11 +77,46 @@ sdk/
 │   │   └── SKILL.md                       # Skill for Claude Code (uses CLI)
 │   └── instapods-mcp/
 │       └── SKILL.md                       # Skill for Claude Desktop/Claude.ai (uses MCP tools)
+├── .claude-plugin/
+│   └── marketplace.json                   # Claude Code marketplace (lists plugins/instapods)
+├── plugins/
+│   └── instapods/                         # Agent Plugins 1.0 package (ChatGPT/Codex plugin v1.0.1)
+│       ├── .claude-plugin/plugin.json     # Claude Code manifest for the same plugin
+│       ├── plugin.json
+│       ├── mcp.json
+│       ├── skills/deploy-app/SKILL.md
+│       └── assets/
 ├── mcp/
 │   └── README.md                          # MCP server setup guide
 └── cli/
     └── README.md                          # CLI quick reference
 ```
+
+## Agent Plugin
+
+`plugins/instapods/` is the InstaPods plugin in the [Agent Plugins 1.0](https://agent-plugins.org) format:
+`plugin.json`, an `mcp.json` that connects the remote MCP server (`https://app.instapods.com/api/mcp`, OAuth),
+the `deploy-app` skill, and icons. It is the same package (v1.0.1) that is live in the
+[ChatGPT / Codex Plugins Directory](https://chatgpt.com/plugins/plugin_asdk_app_6ac0d2929ab481919f0f3c64bc4b0ecc).
+OpenAI-specific listing fields live under `extensions.com.openai`; other clients ignore that namespace.
+
+The same folder is also a Claude Code plugin: `.claude-plugin/plugin.json` declares the remote MCP server inline
+(Claude Code does not read `mcp.json`), and Claude picks up `skills/deploy-app` from the standard layout. Install it with:
+
+```
+/plugin install instapods --marketplace InstaPods/sdk
+```
+
+or, on older Claude Code versions:
+
+```
+/plugin marketplace add InstaPods/sdk
+/plugin install instapods@instapods
+```
+
+To change the plugin, edit the files here and bump `version` in **both** `plugin.json` and
+`.claude-plugin/plugin.json`. Re-upload the package as a ZIP in the OpenAI portal, and check it with
+`claude plugin validate --strict ./plugins/instapods` and `claude plugin validate --strict .`.
 
 ## MCP Registry
 

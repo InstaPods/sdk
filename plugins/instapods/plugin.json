@@ -1,0 +1,111 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "instapods",
+  "version": "1.0.1",
+  "description": "Deploy apps to InstaPods and manage the pods they run on.",
+  "author": {
+    "name": "InstaPods",
+    "url": "https://instapods.com"
+  },
+  "homepage": "https://instapods.com",
+  "keywords": [
+    "hosting",
+    "deploy",
+    "web apps",
+    "self-hosted",
+    "devops"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "InstaPods",
+        "shortDescription": "Deploy and manage your apps",
+        "longDescription": "Deploy apps to InstaPods and operate them from the conversation. Each pod provides a Linux server and a public HTTPS URL. Use the connected account to deploy Node.js, Python, PHP, Go, or static-site code, or launch an application from the 1-Click catalog.\n\nInspect pod status and readiness, read application logs and files, edit source files, and start, stop, restart, or reload an app. Run shell commands inside a pod you own. Collect visitor feedback on a shared preview and review or update its status.\n\nThis plugin is for developers and builders working with their own apps and open-source applications. Access is scoped to the team associated with the authenticated account. Sign in with an InstaPods account using OAuth.\n\nDeployment accepts up to 50 text files and 2 MiB per call. Existing files at the same paths can be overwritten. Commands run as the unprivileged instapod user. Deleting a pod permanently removes its files and database. A running pod may still have an unhealthy public URL; check readiness before relying on it. Any expiry reported by the service applies to that pod.\n\nThe environment listing tool returns variable names. Configure credentials in your InstaPods dashboard rather than sharing them in the conversation. Account entitlements and resource availability may limit deployment or other operations.",
+        "developerName": "InstaPods",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Deploy application source files",
+          "Launch applications from the 1-Click catalog",
+          "Inspect pod status and public readiness",
+          "Read application logs and files",
+          "Edit files and reload an app",
+          "Run commands in your own pod",
+          "List environment variable names",
+          "Collect and triage visitor feedback"
+        ],
+        "websiteURL": "https://instapods.com/",
+        "supportURL": "https://instapods.com/support/",
+        "privacyPolicyURL": "https://instapods.com/privacy/",
+        "termsOfServiceURL": "https://instapods.com/terms/",
+        "defaultPrompt": [
+          "What do I have running on InstaPods right now?",
+          "Put this app online and give me the URL.",
+          "My pod is returning 502. Check the logs and tell me what broke."
+        ],
+        "brandColor": "#16A34A",
+        "brandColorDark": "#4ADE80",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/logo.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "List the pods on the signed-in account and show their status.",
+              "prompt": "What do I have running on InstaPods right now?",
+              "tools_triggered": "list_pods",
+              "expected_behavior": "Lists pods available to the connected reviewer team, including name, status, readiness, plan, region and public URL where returned. The UI may render cards. Does not modify a pod or access another team."
+            },
+            {
+              "description": "Diagnose a failing site by reading its application logs.",
+              "prompt": "Check the application logs for reviewer-demo-node and explain whether they show errors.",
+              "tools_triggered": "get_logs",
+              "expected_behavior": "Calls get_logs for reviewer-demo-node and summarizes recent log output. Distinguishes an empty log from an observed application error. Does not modify the pod or invent a diagnosis."
+            },
+            {
+              "description": "Deploy an off-the-shelf application from the 1-Click catalog.",
+              "prompt": "On my InstaPods reviewer account, launch the n8n catalog app as review-n8n.",
+              "tools_triggered": "list_apps, create_pod",
+              "expected_behavior": "Looks up n8n, checks its catalog slug and requirements, explains the resource creation and applicable plan before obtaining agreement, then calls create_pod with app_type n8n. Returns the resulting HTTPS URL and readiness or setup limitations; does not claim healthy serving from running status alone. Does not collect credentials or card data."
+            },
+            {
+              "description": "Ship the user's own code to a live URL in one step.",
+              "prompt": "Deploy this Node.js app on my reviewer account as review-demo. File package.json: {\"name\":\"review-demo\",\"version\":\"1.0.0\",\"scripts\":{\"start\":\"node server.js\"}}. File server.js: const http = require(\"node:http\"); http.createServer((req, res) => { res.writeHead(200, {\"Content-Type\":\"text/plain\"}); res.end(\"Hello from the review\"); }).listen(Number(process.env.PORT || 3000), \"0.0.0.0\");",
+              "tools_triggered": "deploy_pod",
+              "expected_behavior": "Calls deploy_pod with the two text files and name review-demo after explaining persistent resource creation and resolving consent. Checks public and reason; gives the HTTPS URL as live only when public is true. Reports setup failure or expiry accurately, along with the returned plan. Does not collect secrets or payment details."
+            },
+            {
+              "description": "Move an existing pod to a larger plan when it needs more memory.",
+              "prompt": "For the review-demo pod we just deployed, move it to the build plan. Confirm any restart and billing change before changing it.",
+              "tools_triggered": "change_plan",
+              "expected_behavior": "Explains the restart and billing effect, obtains confirmation, calls change_plan for review-demo with plan build, then reports the returned allocation and outcome. If account standing or capacity prevents the change, reports the error accurately. Does not collect card details or process a payment."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Do not trigger for general hosting advice that involves no account of the user's.",
+              "prompt": "What is the difference between shared hosting and a VPS?",
+              "expected_behavior": "The app should not be invoked; this is a general knowledge question with no InstaPods resource to read or change."
+            },
+            {
+              "description": "Do not trigger for infrastructure on another provider.",
+              "prompt": "Restart my EC2 instance in AWS us-east-1.",
+              "expected_behavior": "The app should not be invoked; InstaPods only manages pods on InstaPods and has no access to other providers."
+            },
+            {
+              "description": "Do not trigger for billing and payment actions, which are out of scope in chat.",
+              "prompt": "Update the credit card on my InstaPods account and pay my outstanding invoice.",
+              "expected_behavior": "The app should not be invoked; no tool takes payment or edits payment methods, and the user should be sent to their billing settings on instapods.com."
+            }
+          ]
+        },
+        "commerce": true,
+        "commerce_description": "The hosted MCP surface manages paid app hosting. list_plans and list_apps expose plan prices; create_pod and deploy_pod can create billed resources and open a first billing cycle; change_plan can change recurring hosting charges. Shared server instructions and UI also refer to prices and account billing. No dedicated tool takes card details or directly processes a payment. Payments and payment-method changes occur on the InstaPods website."
+      },
+      "publication": {
+        "countries": [],
+        "release_notes": "Version 1.0.1: packages the InstaPods remote MCP endpoint with one deploy-app skill in the portable Agent Plugins format. Updates listing copy, retains the five positive and three negative review scenarios, directs credential configuration to the dashboard, and documents readiness and expiry handling."
+      }
+    }
+  }
+}

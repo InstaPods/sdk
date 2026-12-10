@@ -1,0 +1,16 @@
+{
+  "name": "instapods",
+  "description": "The InstaPods plugin for Claude Code: deploy apps and manage pods.",
+  "owner": {
+    "name": "InstaPods",
+    "url": "https://instapods.com"
+  },
+  "plugins": [
+    {
+      "name": "instapods",
+      "source": "./plugins/instapods",
+      "description": "Deploy apps to InstaPods and manage the pods they run on.",
+      "category": "deployment"
+    }
+  ]
+}

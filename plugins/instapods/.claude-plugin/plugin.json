@@ -1,0 +1,25 @@
+{
+  "name": "instapods",
+  "displayName": "InstaPods",
+  "version": "1.0.1",
+  "description": "Deploy apps to InstaPods and manage the pods they run on.",
+  "author": {
+    "name": "InstaPods",
+    "url": "https://instapods.com"
+  },
+  "homepage": "https://instapods.com",
+  "repository": "https://github.com/InstaPods/sdk",
+  "license": "MIT",
+  "keywords": ["hosting", "deploy", "web apps", "self-hosted", "devops"],
+  "mcpServers": {
+    "instapods": {
+      "type": "http",
+      "url": "https://app.instapods.com/api/mcp"
+    }
+  },
+  "icon": "./assets/icon.png",
+  "documentationUrl": "https://docs.instapods.com/mcp/overview",
+  "supportUrl": "https://instapods.com/support/",
+  "privacyPolicyUrl": "https://instapods.com/privacy/",
+  "termsOfServiceUrl": "https://instapods.com/terms/"
+}
