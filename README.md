@@ -77,11 +77,28 @@ sdk/
 │   │   └── SKILL.md                       # Skill for Claude Code (uses CLI)
 │   └── instapods-mcp/
 │       └── SKILL.md                       # Skill for Claude Desktop/Claude.ai (uses MCP tools)
+├── plugins/
+│   └── instapods/                         # Agent Plugins 1.0 package (ChatGPT/Codex plugin v1.0.1)
+│       ├── plugin.json
+│       ├── mcp.json
+│       ├── skills/deploy-app/SKILL.md
+│       └── assets/
 ├── mcp/
 │   └── README.md                          # MCP server setup guide
 └── cli/
     └── README.md                          # CLI quick reference
 ```
+
+## Agent Plugin
+
+`plugins/instapods/` is the InstaPods plugin in the [Agent Plugins 1.0](https://agent-plugins.org) format:
+`plugin.json`, an `mcp.json` that connects the remote MCP server (`https://app.instapods.com/api/mcp`, OAuth),
+the `deploy-app` skill, and icons. It is the same package (v1.0.1) that is live in the
+[ChatGPT / Codex Plugins Directory](https://chatgpt.com/plugins/plugin_asdk_app_6ac0d2929ab481919f0f3c64bc4b0ecc).
+OpenAI-specific listing fields live under `extensions.com.openai`; other clients ignore that namespace.
+
+To change the plugin, edit the files here, bump `version` in `plugin.json`, and re-upload the package as a ZIP
+in the OpenAI portal.
 
 ## MCP Registry
 
