@@ -1,6 +1,6 @@
 {
   "name": "instapods",
-  "description": "The InstaPods plugin for Claude Code: deploy apps and manage pods.",
+  "description": "The InstaPods plugin for Claude Code: put sites and apps online with a live link, fix them, resize them.",
   "owner": {
     "name": "InstaPods",
     "url": "https://instapods.com"
@@ -9,7 +9,7 @@
     {
       "name": "instapods",
       "source": "./plugins/instapods",
-      "description": "Deploy apps to InstaPods and manage the pods they run on.",
+      "description": "Put the app or website you built with Claude online with a live HTTPS link, and fix it when it breaks. From $3/month flat.",
       "category": "deployment"
     }
   ]

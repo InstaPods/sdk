@@ -1,46 +1,81 @@
 ---
 name: deploy-app
-description: Deploy the project in the current workspace to InstaPods and confirm it is serving at its public URL. Use when the user asks to put an app or site online, host it, ship it, or get a live URL for code they already have, and when redeploying after changes.
+description: Put a website or app online on InstaPods and hand back a working live HTTPS link. Use when the user says "put this online", "host this", "host my website", "publish my site", "publish my app", "make it live", "give me a link", "share this with a link", "deploy", "ship it", or asks how to get code that works on their computer onto the internet, including a single HTML file or an artifact Claude just built. Also use to redeploy after changes, and to set up a ready-made open-source app such as n8n, Uptime Kuma or Vaultwarden.
 ---
 
-# Deploy an app to InstaPods
+# Put a website or app online
 
-Use this when the user wants code they are working on running at a public HTTPS URL.
+The user usually is not a developer. They built something with Claude and want a link. Talk in plain words: say "your site", "your link", "your server", never runtime, preset, nginx, SSL, port or container. Give one short status line per action, for example "Checking the price..." or "Uploading your files...".
 
-For a ready-made open-source application (n8n, Uptime Kuma and similar) do not use this workflow: call `list_apps`, then `create_pod` with `app_type`. Those take no files.
+Use only the InstaPods tools. Never ask for passwords, API keys or card details in the conversation.
 
-## 1. Choose the files
+## 1. Work out what the user has
 
-`deploy_pod` takes text files as `{path, content}` pairs. Paths are relative to the pod's app root. One call accepts at most 50 files and 2 MiB in total.
+Find the code. It may be files in the workspace, code pasted in the chat, or an artifact Claude built earlier in this conversation.
 
-- Include the source and the file that identifies the runtime: `package.json` (Node.js), `requirements.txt` (Python), `composer.json` (PHP), `go.mod` (Go) or `index.html` (static site). The runtime is detected from these names, so there is no runtime parameter to set.
-- Leave out dependency folders (`node_modules`, `vendor`, virtual environments), build caches, `.git`, editor settings, logs and local databases. Dependencies are installed on the pod.
-- Exclude `.env` files, private keys, tokens, credentials, local databases, and customer data. If the app needs authentication secrets, ask the user to configure them in the pod's Environment tab in their own InstaPods dashboard. Do not ask for their values in the conversation or pass them to tools. Use `list_env_names` only to check names.
-- If the project does not fit in one call, deploy the files the app needs to start, add the rest with `write_file`, then call `manage_pod` with action `reload`.
+- **One HTML file or an artifact**: save it as `index.html`. Inline any CSS and JavaScript it needs, or include those files too. A React artifact needs to become a plain `index.html` that loads React from a CDN, or a small static build.
+- **A static website** (HTML, CSS, images as text such as SVG): `index.html` must be at the top level.
+- **Node.js**: needs `package.json` with a `start` script.
+- **Python**: needs `requirements.txt` (or `.py` files).
+- **PHP**: needs `composer.json` or `.php` files.
+- **A ready-made app the user names** (n8n, Uptime Kuma, Vaultwarden, a "self-hosted Bitwarden", "an uptime monitor"): skip to "Ready-made apps" below. Those take no files.
 
-## 2. Check the app can be reached
+If you cannot tell what it is, ask one plain question: "Is this a website (pages people look at) or an app (something that runs code on a server)?"
 
-- An app that listens on a port must bind `0.0.0.0` and read the port from the `PORT` environment variable. An app bound to `127.0.0.1` deploys but its URL returns 502.
-- A static site needs `index.html` at the top level of the files.
+Tell the user: "This is a [website / Node.js app / Python app]. I'll put it on its own server."
 
-Fix these in the workspace before deploying, and tell the user what you changed.
+## 2. Make sure it will run online
 
-## 3. Deploy
+Fix these in the files before uploading, and tell the user in one sentence what you changed:
 
-1. Pick a pod name: lowercase, DNS-safe, at most 63 characters. It becomes part of the URL.
-2. Deploying to a name that already exists updates that pod and overwrites files at the same paths. If the user did not name a pod, call `list_pods` first and do not reuse an existing name without asking.
-3. A new pod uses the connected InstaPods account and can affect its ongoing hosting charges. Explain persistent resource creation or file replacement and the account impact, and resolve unclear intent before acting. Leave `plan` unset unless the user asks for a specific plan. If the account cannot deploy, explain the returned limitation rather than claiming success.
-4. Call `deploy_pod` with the name and the files.
+- An app that listens for web requests must listen on host `0.0.0.0` and read its port from the `PORT` environment variable. An app on `127.0.0.1` or a hard-coded port uploads fine but the link shows a 502 error.
+- Leave out `node_modules`, `vendor`, virtual environments, `.git`, build caches, logs and local databases. The server installs dependencies itself.
+- Leave out `.env` files, private keys, tokens and passwords. If the app needs a secret, tell the user to add it in the Environment tab of the pod in their InstaPods dashboard. Use `list_env_names` only to check a name is set.
+- Binary files (photos, fonts) cannot be uploaded this way. Use SVG, or tell the user which images to add later.
 
-## 4. Verify before reporting
+## 3. Agree the price before creating anything
 
-Read `public` and `reason` in the response. A pod can exist and be running without serving anything a visitor can see.
+1. Call `list_plans`. Quote the plan name and `price_monthly_cents` from the response, not from memory.
+2. Say it plainly: "Your site will run on the Launch plan: $3 a month, billed monthly to your InstaPods account. OK to go ahead?" Use the cheapest plan that fits unless the user asks for more. Never pick a paid plan silently.
+3. Wait for a clear yes, then go ahead and deploy even if you do not know whether the account has a card. A first site on an account with no card may come back as a free temporary trial instead of a refusal (see step 7).
+4. If the deploy is refused because the account needs a card, say so plainly: adding a card charges nothing, the first card gives a one-time $10 credit (about three months of Launch), and it is added at https://app.instapods.com/dashboard/billing, never in chat. Then offer to try again.
 
-If the response includes `trial: true`, explain that the pod is temporary and give the deadline from the response. Do not describe it as permanent or initiate a purchase to retain it.
+## 4. Pick a name
 
-- If `public` is true, give the user the URL.
-- If not, do not say it is live. Call `get_pod` and read `readiness`, then `get_logs` (pass `grep` to search for an error rather than reading the tail). Fix the cause in the workspace and deploy again to the same name.
+1. Call `list_pods` to see what already exists.
+2. Suggest a short lowercase name from the project, letters, digits and hyphens, at most 63 characters. It becomes part of the link.
+3. If the name already exists, deploying to it replaces that site's files. Ask before reusing an existing name.
 
-## 5. Report
+## 5. Deploy
 
-Tell the user the URL, pod name, and anything you left out or changed. State the pod's persistence accurately from the response, including any expiry. Do not report an unhealthy or stale readiness result as current success.
+Tell the user: "Uploading your files and starting your server..."
+
+Call `deploy_pod` with the name and the files as `{path, content}` pairs. Paths are relative, for example `index.html` or `src/server.js`. One call creates the server, uploads everything, installs dependencies, starts the app and checks the link answers. There is no runtime to choose: it is detected from the file names. Leave `plan` unset unless the user agreed to a plan other than the default.
+
+Upload order does not matter inside one `deploy_pod` call. If the project is bigger than one call allows (50 files or 2 MiB), deploy the files the app needs to start first (config files like `package.json` or `requirements.txt`, then the entry file), then add the rest with `write_file`, then call `manage_pod` with action `reload`.
+
+If the response says the build is too big for the plan, tell the user which plan it names and its price, and ask before retrying on it.
+
+## 6. Check it really works before saying so
+
+1. Read `public` and `reason` in the `deploy_pod` response. A server can be running and still show visitors nothing.
+2. If `public` is not true, call `get_pod` and read `readiness`, then call `get_logs` (use `grep` with `error|fatal|exception`). Fix the cause in the files, deploy again, and check again. Use the fix-my-site skill for anything not obvious.
+3. Only when it answers, give the link.
+
+## 7. Hand it back in plain words
+
+"Your site is live: https://... It's on the Launch plan at $3 a month. To change it later, just ask me."
+
+If the response has `trial: true`, the site is a free temporary trial, not permanent. Say so in the same message: give the time left from `trial_expires_at` or `trial_minutes_left`, and the `trial_claim_url`, and explain that adding a card at that link keeps the site running on their own account. Later tool responses repeat `trial_minutes_left` and `trial_urgency`: when urgency is "warning" mention it, when it is "urgent" lead with it.
+
+## Ready-made apps
+
+1. Call `list_apps` and find the app's slug.
+2. Tell the user the app's minimum plan (`min_plan`) and monthly price (`min_plan_price_monthly_cents`) from the response, which may be more than $3, and get a yes.
+3. Call `create_pod` with `name` and `app_type` set to the slug. Leave `preset` empty.
+4. If the app lists `required_env_vars`, it is not finished until they are set. Ask the user to add them in the pod's Environment tab, or, if they give you a value themselves, set it with `set_env` and do not repeat it back.
+5. Check with `get_pod` that `readiness` is healthy before giving the link.
+
+## If something fails
+
+Read the error and the logs before reporting. Explain the problem in one plain sentence and what you will do about it. Never tell the user it is live when it is not.
