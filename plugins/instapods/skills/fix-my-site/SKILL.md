@@ -17,6 +17,7 @@ Reading is always safe. Ask before changing anything beyond the fix you proposed
 Read `readiness`, not just `status`. `status: running` only means the server is on. `readiness.state` says whether visitors can see the site, and `readiness.detail` says why not.
 
 - Stopped: offer to start it with `manage_pod` action `start`.
+- `empty`: the server answers but has no page to show, usually because `index.html` is missing or misnamed at the top level, or only the starter page is there. `readiness.detail` names the cause. Go to the files (step 3).
 - `healthy` but the user says it is broken: believe the user. Readiness only checks that the server answers, not that it shows the right page (a missing `index.html` still reads healthy). Go on to the logs and files.
 - If a free trial pod expired, it cannot be fixed here: say so and point to InstaPods.
 
