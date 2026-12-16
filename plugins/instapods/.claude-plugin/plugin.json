@@ -27,7 +27,7 @@
     "self-hosted apps",
     "cheap hosting"
   ],
-  "icon": "./assets/icon.png",
+  "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://docs.instapods.com/mcp/overview",
   "supportUrl": "https://instapods.com/support/",
   "privacyPolicyUrl": "https://instapods.com/privacy/",
