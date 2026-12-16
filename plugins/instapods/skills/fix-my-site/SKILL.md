@@ -17,6 +17,7 @@ Reading is always safe. Ask before changing anything beyond the fix you proposed
 Read `readiness`, not just `status`. `status: running` only means the server is on. `readiness.state` says whether visitors can see the site, and `readiness.detail` says why not.
 
 - Stopped: offer to start it with `manage_pod` action `start`.
+- `healthy` but the user says it is broken: believe the user. Readiness only checks that the server answers, not that it shows the right page (a missing `index.html` still reads healthy). Go on to the logs and files.
 - If a free trial pod expired, it cannot be fixed here: say so and point to InstaPods.
 
 ## 2. Read the logs
@@ -35,7 +36,7 @@ Call `list_files` (the app folder) and `read_file` on the files the error points
 |---|---|---|
 | 502 Bad Gateway | The app listens on `127.0.0.1` or a hard-coded port | Make it listen on `0.0.0.0` and read the port from `PORT` |
 | 502, logs show a crash | A missing dependency, a typo, or a missing setting | Add the dependency to `package.json` / `requirements.txt`, fix the code, or ask the user to add the setting in the dashboard Environment tab |
-| The InstaPods placeholder page | Files are not in the app folder, or `index.html` is missing at the top level | Write the files to the app folder (relative paths) |
+| 403 Forbidden, or the InstaPods placeholder page | `index.html` is missing or misnamed at the top level (for example `index.htm`), or files are outside the app folder | Write the files to the app folder (relative paths) |
 | "Killed" or out of memory in the logs | The app needs more memory than its plan | Hand over to the resize-pod skill |
 | Broke right after a change | The last edit | Read the changed file and fix it, or offer a backup restore (step 6) |
 
@@ -46,8 +47,8 @@ A missing setting (API key, database URL): use `list_env_names` to see which nam
 1. Say the fix in one sentence: "Your app was only listening inside the server, so I'll change one line in server.js so visitors can reach it. OK?"
 2. After a yes, call `write_file` with the corrected file.
 3. Call `manage_pod` with action `reload` if dependencies changed, otherwise `restart`.
-4. Call `get_pod` and check `readiness`. Call `get_logs` again to confirm the error is gone.
-5. Only when it is healthy: "Fixed. Your site is back at https://..."
+4. Call `get_pod` and check `readiness`, call `get_logs` again to confirm the error is gone, and call `list_files` to confirm the entry file is where it should be.
+5. Readiness alone does not prove the page shows up, so end by asking the user to check: "Fixed: [one-line cause]. Open https://... and tell me if you see your page."
 
 If it is still broken, repeat from step 2 with what you learned. After two failed attempts, explain where things stand and suggest contacting https://instapods.com/support/.
 

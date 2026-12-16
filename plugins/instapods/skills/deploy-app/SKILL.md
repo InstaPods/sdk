@@ -37,8 +37,8 @@ Fix these in the files before uploading, and tell the user in one sentence what 
 
 1. Call `list_plans`. Quote the plan name and `price_monthly_cents` from the response, not from memory.
 2. Say it plainly: "Your site will run on the Launch plan: $3 a month, billed monthly to your InstaPods account. OK to go ahead?" Use the cheapest plan that fits unless the user asks for more. Never pick a paid plan silently.
-3. A card on the InstaPods account is needed for the first pod. Adding one charges nothing, and the first card gives a one-time $10 credit (about three months of Launch). The card is added at https://app.instapods.com/dashboard/billing, never in chat.
-4. Wait for a clear yes.
+3. Wait for a clear yes, then go ahead and deploy even if you do not know whether the account has a card. A first site on an account with no card may come back as a free temporary trial instead of a refusal (see step 7).
+4. If the deploy is refused because the account needs a card, say so plainly: adding a card charges nothing, the first card gives a one-time $10 credit (about three months of Launch), and it is added at https://app.instapods.com/dashboard/billing, never in chat. Then offer to try again.
 
 ## 4. Pick a name
 
@@ -71,7 +71,7 @@ If the response has `trial: true`, the site is a free temporary trial, not perma
 ## Ready-made apps
 
 1. Call `list_apps` and find the app's slug.
-2. Tell the user the app's plan and monthly price from the response, which may be more than $3, and get a yes.
+2. Tell the user the app's minimum plan (`min_plan`) and monthly price (`min_plan_price_monthly_cents`) from the response, which may be more than $3, and get a yes.
 3. Call `create_pod` with `name` and `app_type` set to the slug. Leave `preset` empty.
 4. If the app lists `required_env_vars`, it is not finished until they are set. Ask the user to add them in the pod's Environment tab, or, if they give you a value themselves, set it with `set_env` and do not repeat it back.
 5. Check with `get_pod` that `readiness` is healthy before giving the link.
