@@ -104,7 +104,7 @@
       },
       "publication": {
         "countries": [],
-        "release_notes": "Version 1.2.0: adds five skills (self-host-app, add-api-keys, undo-changes, send-emails, move-from-lovable) on top of deploy-app, fix-my-site and resize-pod."
+        "release_notes": "Version 1.2.0: adds five skills (self-host-app, secure-api-keys, undo-changes, send-emails, move-from-lovable) on top of deploy-app, fix-my-site and resize-pod."
       }
     }
   }

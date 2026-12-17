@@ -1,7 +1,7 @@
 {
   "name": "instapods",
   "displayName": "InstaPods",
-  "version": "1.2.4",
+  "version": "1.2.5",
   "description": "Put the app or website you built with Claude online with a live HTTPS link in about a minute, and fix it when it breaks. Your own Linux server from $3/month flat, no surprise bills.",
   "author": {
     "name": "InstaPods",
