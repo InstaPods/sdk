@@ -23,12 +23,12 @@ For "make it cheaper": offer the next plan down, and say that a downgrade is ref
 
 ## 3. Change it only after a yes
 
-1. Say what will happen: "Your site will restart for a few seconds, and your bill changes to $X a month, adjusted on your next invoice."
+1. Say what will happen: "Your site will restart for a few seconds, and your bill changes to [new price] a month, adjusted on your next invoice."
 2. Wait for a clear yes.
 3. Call `change_plan` with the pod name and the plan slug.
 
 ## 4. Confirm
 
-Call `get_pod` and check `readiness` is healthy. Then: "Done. Your site is on [Plan] now at $X a month and is back up at [their link]"
+Call `get_pod` and check `readiness` is healthy. Then: "Done. Your site is on [Plan] now at [new price] a month and is back up at [their link]"
 
 If `change_plan` fails (for example the account needs a card, or the downgrade does not fit), explain the reason in one plain sentence and what the user can do, such as adding a card at the Billing page of the InstaPods dashboard.
