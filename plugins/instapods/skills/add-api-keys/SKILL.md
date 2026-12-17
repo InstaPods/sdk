@@ -19,7 +19,7 @@ The user usually is not a developer. Explain that a key belongs on the server, w
 
 Offer two ways, and recommend the first:
 
-1. **Most private:** the user adds it in their pod's **Environment** tab on instapods.com, so the key never appears in this chat.
+1. **Most private:** the user adds it in their pod's **Environment** tab in the InstaPods dashboard, so the key never appears in this chat.
 2. **Quickest:** the user pastes it here and you set it.
 
 Never ask for the value in any other way, never print it back, and never write it into a code file.

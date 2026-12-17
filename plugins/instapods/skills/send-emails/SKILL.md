@@ -32,4 +32,4 @@ If they want `hello@theirdomain.com`:
 
 ## 4. Test
 
-Ask the user to trigger a real email (sign up, reset a password). If it does not arrive, check `get_logs` with `grep` set to `smtp|mail|auth`, and `get_pod_email` for caps or allowance. Extra emails beyond the monthly allowance come from packs on instapods.com, never bought in chat.
+Ask the user to trigger a real email (sign up, reset a password). If it does not arrive, check `get_logs` with `grep` set to `smtp|mail|auth`, and `get_pod_email` for caps or allowance. Extra emails beyond the monthly allowance come from packs in the InstaPods dashboard, never bought in chat.

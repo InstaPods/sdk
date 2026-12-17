@@ -6,16 +6,6 @@ InstaPods puts it online for you. Say "put this online" and Claude ships your we
 
 Plans start at **$3/month flat** (Launch plan: 1 CPU, 512 MB memory, 10 GB storage). No usage bills, no surprise charges. Your first card on file gets a one-time $10 credit, which covers about three months of a Launch pod. Claude always tells you the plan and price before it creates anything that costs money.
 
-## Install
-
-In Claude Code:
-
-```
-/plugin install instapods --marketplace InstaPods/sdk
-```
-
-Then sign in to InstaPods when asked. No account yet? Sign up free at https://app.instapods.com.
-
 ## Try saying
 
 - "Put this app online and give me the link."
@@ -48,18 +38,10 @@ Eight skills that teach Claude the safe way to do each job:
 
 ## What this plugin runs and connects to
 
-- **One connection only**: the InstaPods server at `https://app.instapods.com/api/mcp`. This is the same server as the InstaPods connector in the Claude directory, so you see one set of tools. Nothing runs on your computer: there are no scripts, hooks or local programs in this plugin.
+- **One connection only**: the InstaPods server. This is the same server as the InstaPods connector in the Claude directory, so you see one set of tools. Nothing runs on your computer: there are no scripts, hooks or local programs in this plugin.
 - **Sign-in**: you sign in to your InstaPods account with OAuth the first time. The plugin stores no passwords or keys.
 - **What gets sent**: when you ask Claude to deploy, the files you choose are sent to your InstaPods server. When you ask about a problem, Claude reads that pod's logs and files. Data goes only between Claude and your own InstaPods account.
 - **Permissions**: read-only actions (list pods, read logs and files, show plans) run freely. Actions that create, change or delete something (deploy, change plan, run a command, delete a pod) ask you first. Every action is limited to your own team's pods.
-- **Payments**: no payment happens in chat. Cards, invoices and receipts are handled on instapods.com, never in the conversation.
-
-## Links
-
-- Website: https://instapods.com
-- Docs: https://docs.instapods.com/mcp/overview
-- Support: https://instapods.com/support/
-- Privacy: https://instapods.com/privacy/
-- Terms: https://instapods.com/terms/
+- **Payments**: no payment happens in chat. Cards, invoices and receipts are handled in your InstaPods dashboard, never in the conversation.
 
 MIT licensed.

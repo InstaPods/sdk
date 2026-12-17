@@ -41,7 +41,7 @@ Call `list_files` (the app folder) and `read_file` on the files the error points
 | "Killed" or out of memory in the logs | The app needs more memory than its plan | Hand over to the resize-pod skill |
 | Broke right after a change | The last edit | Read the changed file and fix it, or offer a backup restore (step 6) |
 
-A missing setting (API key, database URL): use `list_env_names` to see which names exist. Never ask for the value in the conversation. Ask the user to add it in their pod's Environment tab on instapods.com, or, if they give you the value themselves, set it with `set_env` and do not repeat it.
+A missing setting (API key, database URL): use `list_env_names` to see which names exist. Never ask for the value in the conversation. Ask the user to add it in their pod's Environment tab in the InstaPods dashboard, or, if they give you the value themselves, set it with `set_env` and do not repeat it.
 
 ## 5. Fix, restart, check
 
@@ -49,9 +49,9 @@ A missing setting (API key, database URL): use `list_env_names` to see which nam
 2. After a yes, call `write_file` with the corrected file.
 3. Call `manage_pod` with action `reload` if dependencies changed, otherwise `restart`.
 4. Call `get_pod` and check `readiness`, call `get_logs` again to confirm the error is gone, and call `list_files` to confirm the entry file is where it should be.
-5. Readiness alone does not prove the page shows up, so end by asking the user to check: "Fixed: [one-line cause]. Open https://... and tell me if you see your page."
+5. Readiness alone does not prove the page shows up, so end by asking the user to check: "Fixed: [one-line cause]. Open [their link] and tell me if you see your page."
 
-If it is still broken, repeat from step 2 with what you learned. After two failed attempts, explain where things stand and suggest contacting https://instapods.com/support/.
+If it is still broken, repeat from step 2 with what you learned. After two failed attempts, explain where things stand and suggest contacting InstaPods support from the dashboard.
 
 ## 6. Bigger tools: ask first
 
