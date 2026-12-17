@@ -1,5 +1,5 @@
 ---
-name: add-api-keys
+name: secure-api-keys
 description: Add, change or remove an API key or other secret setting on an InstaPods site, safely on the server instead of in the browser code. Use when the user says "add my OpenAI key", "add my API key", "set my Stripe key", "connect Supabase", "my app needs a database URL", "keep my API key secret", "my key is exposed in the frontend", "set an environment variable", "env file", or the app fails because a key or setting is missing.
 ---
 
@@ -19,7 +19,7 @@ The user usually is not a developer. Explain that a key belongs on the server, w
 
 Offer two ways, and recommend the first:
 
-1. **Most private:** the user adds it in their pod's **Environment** tab in the InstaPods dashboard, so the key never appears in this chat.
+1. **Most private:** the user adds it in their pod's **Environment** tab on instapods.com, so the key never appears in this chat.
 2. **Quickest:** the user pastes it here and you set it.
 
 Never ask for the value in any other way, never print it back, and never write it into a code file.

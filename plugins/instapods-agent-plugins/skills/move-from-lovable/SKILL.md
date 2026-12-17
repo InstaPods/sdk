@@ -31,7 +31,7 @@ Call `list_plans`. Most of these apps run on Launch ($3/month); one with a datab
 Once the pod exists, help from the chat:
 
 1. Find it with `list_pods`, and check `get_pod` `readiness`.
-2. **Settings:** the app needs the values it used in the builder. For Lovable with Supabase: `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`, and for newer apps also `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. Check with `list_env_names`, and set missing ones with the add-api-keys skill. Names starting with `VITE_` are built into the pages, so after changing one the user clicks **Deploy now** in the pod's Git tab.
+2. **Settings:** the app needs the values it used in the builder. For Lovable with Supabase: `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`, and for newer apps also `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. Check with `list_env_names`, and set missing ones with the secure-api-keys skill. Names starting with `VITE_` are built into the pages, so after changing one the user clicks **Deploy now** in the pod's Git tab.
 3. **Sign-in:** if people log in, tell the user to add the new link to their sign-in provider's allowed redirect URLs (in Supabase: Authentication, then URL configuration).
 4. If pages are blank or show errors, use `get_logs` and the fix-my-site skill.
 
