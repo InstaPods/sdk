@@ -1,6 +1,6 @@
 ---
 name: send-emails
-description: Let an InstaPods site send email, such as sign-up confirmations, password resets, contact-form messages and notifications, optionally from the user's own domain. Use when the user says "my app needs to send emails", "password reset emails aren't working", "set up email", "send a welcome email", "contact form doesn't send", "SMTP", "emails go to spam", or "send from hello@mydomain.com".
+description: Let an InstaPods site send email, such as sign-up confirmations, password resets, contact-form messages and notifications, optionally from the user's own domain. Use when the user says "my app needs to send emails", "password reset emails aren't working", "set up email", "send a welcome email", "contact form doesn't send", "SMTP", "emails go to spam", or "send from my own domain".
 ---
 
 # Let a site send email
@@ -18,12 +18,12 @@ Find the pod (`list_pods` or `get_pod`), then call `get_pod_email`. It shows whe
 1. Say what will happen: "I'll turn on email for your site and restart it. It will be able to send from <address>."
 2. Call `enable_pod_email`.
    - For a known ready-made app, InstaPods fills in the app's own email settings.
-   - For the user's own code, it writes `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` and `SMTP_FROM` into the site's settings. Then update the app's mailer to read those names (port 587, STARTTLS) and redeploy the changed file. Do not copy the values into code.
+   - For the user's own code, it adds the mail server settings to the site's settings, and its response lists their names. Update the app's mailer to read those names, then redeploy the changed file. Do not copy the values into code.
    - If the app already has its own email settings, the default leaves them alone. Ask before passing `replace_smtp: true`.
 
 ## 3. Send from the user's own domain (optional)
 
-If they want `hello@theirdomain.com`:
+If they want to send from an address on their own domain:
 
 1. `manage_sending_domains` with `action: add` and the domain. It returns DNS records.
 2. List the records plainly and tell the user where to add them (their domain provider's DNS page). Wait for them to say done.
@@ -32,4 +32,4 @@ If they want `hello@theirdomain.com`:
 
 ## 4. Test
 
-Ask the user to trigger a real email (sign up, reset a password). If it does not arrive, check `get_logs` with `grep` set to `smtp|mail|auth`, and `get_pod_email` for caps or allowance. Extra emails beyond the monthly allowance come from packs on instapods.com, never bought in chat.
+Ask the user to trigger a real email (sign up, reset a password). If it does not arrive, check `get_logs` with `grep` set to `smtp|mail|auth`, and `get_pod_email` for caps or allowance. Extra emails beyond the monthly allowance come from packs in the InstaPods dashboard, never bought in chat.
