@@ -5,7 +5,7 @@ description: Move an InstaPods pod to a bigger or cheaper plan after explaining 
 
 # Change a pod's plan
 
-The user usually is not a developer. Explain plans as plain trade-offs (price, speed, room for files), one short status line per action. Never change a plan without a clear yes, and never take payment in chat: cards, invoices and receipts are on instapods.com.
+The user usually is not a developer. Explain plans as plain trade-offs (price, speed, room for files), one short status line per action. Never change a plan without a clear yes, and never take payment in chat: cards, invoices and receipts are in the InstaPods dashboard.
 
 ## 1. Look at the pod
 
@@ -29,6 +29,6 @@ For "make it cheaper": offer the next plan down, and say that a downgrade is ref
 
 ## 4. Confirm
 
-Call `get_pod` and check `readiness` is healthy. Then: "Done. Your site is on [Plan] now at $X a month and is back up at https://..."
+Call `get_pod` and check `readiness` is healthy. Then: "Done. Your site is on [Plan] now at $X a month and is back up at [their link]"
 
-If `change_plan` fails (for example the account needs a card, or the downgrade does not fit), explain the reason in one plain sentence and what the user can do, such as adding a card at https://app.instapods.com/dashboard/billing.
+If `change_plan` fails (for example the account needs a card, or the downgrade does not fit), explain the reason in one plain sentence and what the user can do, such as adding a card at the Billing page of the InstaPods dashboard.

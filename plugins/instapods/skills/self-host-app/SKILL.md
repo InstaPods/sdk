@@ -1,6 +1,6 @@
 ---
 name: self-host-app
-description: Set up a ready-made open-source app on InstaPods, running on its own server with a live HTTPS link. Use when the user says "set up n8n", "self-host n8n", "install Uptime Kuma", "self-host Bitwarden" or "Vaultwarden", "I want an uptime monitor", "I want my own password manager", "self-hosted alternative to Zapier / Notion / Calendly", "what's the self-hosted version of X", or names an open-source app they want running.
+description: Set up a ready-made open-source app on InstaPods, running on its own server with a live HTTPS link. Use when the user says "set up n8n", "self-host n8n", "set up Uptime Kuma", "self-host Bitwarden" or "Vaultwarden", "I want an uptime monitor", "I want my own password manager", "self-hosted alternative to Zapier / Notion / Calendly", "what's the self-hosted version of X", or names an open-source app they want running.
 ---
 
 # Set up a ready-made app
@@ -17,7 +17,7 @@ Call `list_apps` with `query` set to what the user named (an app name, or the pr
 
 ## 2. Agree the price
 
-Say it plainly: "n8n runs on the Build plan, $7 a month, billed monthly to your InstaPods account. OK to set it up?" Quote the price from `list_apps`, never from memory; it may be more than $3. Wait for a clear yes. No payment happens in chat; cards are added at https://app.instapods.com/dashboard/billing.
+Say it plainly: "n8n runs on the Build plan, $7 a month, billed monthly to your InstaPods account. OK to set it up?" Quote the price from `list_apps`, never from memory; it may be more than $3. Wait for a clear yes. No payment happens in chat; cards are added on the Billing page of the InstaPods dashboard.
 
 ## 3. Create it
 
@@ -27,11 +27,11 @@ Say it plainly: "n8n runs on the Build plan, $7 a month, billed monthly to your 
 
 ## 4. Finish setup
 
-- If the app entry lists `required_env_vars`, it is not ready until they are set. Explain each one in plain words. The user can add them in the pod's Environment tab on instapods.com, or give them to you and you set them with `set_env` (never repeat a value back).
+- If the app entry lists `required_env_vars`, it is not ready until they are set. Explain each one in plain words. The user can add them in the pod's Environment tab in the InstaPods dashboard, or give them to you and you set them with `set_env` (never repeat a value back).
 - Call `get_pod` and wait until `readiness` is healthy.
 
 ## 5. Hand it over
 
-"Your n8n is live: https://... Open it and create your admin account first, so nobody else can claim it." Most of these apps ask the first visitor to create the admin account, so say this every time.
+"Your n8n is live: [their link] Open it and create your admin account first, so nobody else can claim it." Most of these apps ask the first visitor to create the admin account, so say this every time.
 
 If something fails, read `get_logs` before reporting, and explain the problem in one plain sentence.

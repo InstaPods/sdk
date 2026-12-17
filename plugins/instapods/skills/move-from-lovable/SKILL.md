@@ -22,7 +22,7 @@ Call `list_plans`. Most of these apps run on Launch ($3/month); one with a datab
 
 ## 3. Deploy
 
-**From GitHub (recommended, needed for most builder apps):** deploying a repo is done in the dashboard, not from this chat. Send the user to https://app.instapods.com/dashboard/pods/create, tell them to choose **GitHub repo**, connect GitHub and pick the repo. They should leave the build and start commands empty: InstaPods detects Lovable and Vite apps and picks them. Every later change in the builder deploys by itself.
+**From GitHub (recommended, needed for most builder apps):** deploying a repo is done in the dashboard, not from this chat. Send the user to Create pod in their InstaPods dashboard, tell them to choose **GitHub repo**, connect GitHub and pick the repo. They should leave the build and start commands empty: InstaPods detects Lovable and Vite apps and picks them. Every later change in the builder deploys by itself.
 
 **Small project already in this workspace:** if the files are here, there are at most 50 text files and 2 MiB, and there is no build step, use the deploy-app skill instead.
 
@@ -35,4 +35,4 @@ Once the pod exists, help from the chat:
 3. **Sign-in:** if people log in, tell the user to add the new link to their sign-in provider's allowed redirect URLs (in Supabase: Authentication, then URL configuration).
 4. If pages are blank or show errors, use `get_logs` and the fix-my-site skill.
 
-Then: "Your app is live on your own server: https://... Changes you make in Lovable will keep deploying here."
+Then: "Your app is live on your own server: [their link] Changes you make in Lovable will keep deploying here."

@@ -29,7 +29,7 @@ Tell the user: "This is a [website / Node.js app / Python app]. I'll put it on i
 Fix these in the files before uploading, and tell the user in one sentence what you changed:
 
 - An app that listens for web requests must listen on host `0.0.0.0` and read its port from the `PORT` environment variable. An app on `127.0.0.1` or a hard-coded port uploads fine but the link shows a 502 error.
-- Leave out `node_modules`, `vendor`, virtual environments, `.git`, build caches, logs and local databases. The server installs dependencies itself.
+- Leave out `node_modules`, `vendor`, virtual environments, `.git`, build caches, logs and local databases. The server sets up dependencies itself.
 - Leave out `.env` files, private keys, tokens and passwords. If the app needs a secret, tell the user to add it in the Environment tab of the pod in their InstaPods dashboard. Use `list_env_names` only to check a name is set.
 - Binary files (photos, fonts) cannot be uploaded this way. Use SVG, or tell the user which images to add later.
 
@@ -38,7 +38,7 @@ Fix these in the files before uploading, and tell the user in one sentence what 
 1. Call `list_plans`. Quote the plan name and `price_monthly_cents` from the response, not from memory.
 2. Say it plainly: "Your site will run on the Launch plan: $3 a month, billed monthly to your InstaPods account. OK to go ahead?" Use the cheapest plan that fits unless the user asks for more. Never pick a paid plan silently.
 3. Wait for a clear yes, then go ahead and deploy even if you do not know whether the account has a card. A first site on an account with no card may come back as a free temporary trial instead of a refusal (see step 7).
-4. If the deploy is refused because the account needs a card, say so plainly: adding a card charges nothing, the first card gives a one-time $10 credit (about three months of Launch), and it is added at https://app.instapods.com/dashboard/billing, never in chat. Then offer to try again.
+4. If the deploy is refused because the account needs a card, say so plainly: adding a card charges nothing, the first card gives a one-time $10 credit (about three months of Launch), and it is added at the Billing page of the InstaPods dashboard, never in chat. Then offer to try again.
 
 ## 4. Pick a name
 
@@ -50,7 +50,7 @@ Fix these in the files before uploading, and tell the user in one sentence what 
 
 Tell the user: "Uploading your files and starting your server..."
 
-Call `deploy_pod` with the name and the files as `{path, content}` pairs. Paths are relative, for example `index.html` or `src/server.js`. One call creates the server, uploads everything, installs dependencies, starts the app and checks the link answers. There is no runtime to choose: it is detected from the file names. Leave `plan` unset unless the user agreed to a plan other than the default.
+Call `deploy_pod` with the name and the files as `{path, content}` pairs. Paths are relative, for example `index.html` or `src/server.js`. One call creates the server, uploads everything, sets up dependencies, starts the app and checks the link answers. There is no runtime to choose: it is detected from the file names. Leave `plan` unset unless the user agreed to a plan other than the default.
 
 Upload order does not matter inside one `deploy_pod` call. If the project is bigger than one call allows (50 files or 2 MiB), deploy the files the app needs to start first (config files like `package.json` or `requirements.txt`, then the entry file), then add the rest with `write_file`, then call `manage_pod` with action `reload`.
 
@@ -64,7 +64,7 @@ If the response says the build is too big for the plan, tell the user which plan
 
 ## 7. Hand it back in plain words
 
-"Your site is live: https://... It's on the Launch plan at $3 a month. To change it later, just ask me."
+"Your site is live: [their link] It's on the Launch plan at $3 a month. To change it later, just ask me."
 
 If the response has `trial: true`, the site is a free temporary trial, not permanent. Say so in the same message: give the time left from `trial_expires_at` or `trial_minutes_left`, and the `trial_claim_url`, and explain that adding a card at that link keeps the site running on their own account. Later tool responses repeat `trial_minutes_left` and `trial_urgency`: when urgency is "warning" mention it, when it is "urgent" lead with it.
 
