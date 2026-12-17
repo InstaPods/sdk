@@ -1,6 +1,6 @@
 ---
 name: add-api-keys
-description: Add, change or remove an API key or other secret setting on an InstaPods site, safely on the server instead of in the browser code. Use when the user says "add my OpenAI key", "add my API key", "set my Stripe key", "connect Supabase", "my app needs a database URL", "keep my API key secret", "my key is exposed in the frontend", "set an environment variable", ".env", or the app fails because a key or setting is missing.
+description: Add, change or remove an API key or other secret setting on an InstaPods site, safely on the server instead of in the browser code. Use when the user says "add my OpenAI key", "add my API key", "set my Stripe key", "connect Supabase", "my app needs a database URL", "keep my API key secret", "my key is exposed in the frontend", "set an environment variable", "env file", or the app fails because a key or setting is missing.
 ---
 
 # Add an API key or secret setting
@@ -11,7 +11,7 @@ The user usually is not a developer. Explain that a key belongs on the server, w
 
 1. Find the pod with `list_pods` or `get_pod`.
 2. Call `list_env_names` to see which names are already set. Values are never shown by any tool.
-3. Work out the exact name the app reads, by reading its code with `read_file` (for example `process.env.OPENAI_API_KEY`, `os.environ["OPENAI_API_KEY"]` or `import.meta.env.VITE_...`). Use that exact name.
+3. Work out the exact setting name the app expects by reading its code on the pod with `read_file` (for example a name like OPENAI_API_KEY). Use that exact name.
 
 **A key in front-end code is visible to anyone.** Names starting with `VITE_`, `NEXT_PUBLIC_` or `REACT_APP_` are built into the web page. If the user is putting a secret key (OpenAI, Stripe secret key, a database password) into one of those, stop and explain in one sentence that anyone visiting the site could copy it, and that the call needs to move to the server side. Offer to make that change.
 
