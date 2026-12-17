@@ -38,10 +38,10 @@ Eight skills that teach Claude the safe way to do each job:
 
 ## What this plugin runs and connects to
 
-- **One connection only**: the InstaPods server. This is the same server as the InstaPods connector in the Claude directory, so you see one set of tools. Nothing runs on your computer: there are no scripts, hooks or local programs in this plugin.
+- **One connection only**: the InstaPods server. This is the same server as the InstaPods connector in the Claude directory, so you see one set of tools. Nothing runs on your computer: this plugin is only instructions for Claude plus the InstaPods connection.
 - **Sign-in**: you sign in to your InstaPods account with OAuth the first time. The plugin stores no passwords or keys.
 - **What gets sent**: when you ask Claude to deploy, the files you choose are sent to your InstaPods server. When you ask about a problem, Claude reads that pod's logs and files. Data goes only between Claude and your own InstaPods account.
-- **Permissions**: read-only actions (list pods, read logs and files, show plans) run freely. Actions that create, change or delete something (deploy, change plan, run a command, delete a pod) ask you first. Every action is limited to your own team's pods.
+- **Permissions**: read-only actions (list pods, read logs and files, show plans) run freely. Actions that create, change or delete something (deploy, change plan, delete a pod) ask you first. Every action is limited to your own team's pods.
 - **Payments**: no payment happens in chat. Cards, invoices and receipts are handled in your InstaPods dashboard, never in the conversation.
 
 MIT licensed.

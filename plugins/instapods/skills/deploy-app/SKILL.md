@@ -15,9 +15,9 @@ Find the code. It may be files in the workspace, code pasted in the chat, or an 
 
 - **One HTML file or an artifact**: save it as `index.html`. Inline any CSS and JavaScript it needs, or include those files too. A React artifact needs to become a plain `index.html` that loads React from a CDN, or a small static build.
 - **A static website** (HTML, CSS, images as text such as SVG): `index.html` must be at the top level.
-- **Node.js**: needs `package.json` with a `start` script.
-- **Python**: needs `requirements.txt` (or `.py` files).
-- **PHP**: needs `composer.json` or `.php` files.
+- **Node.js**: needs its dependency list with a start entry.
+- **Python**: needs its dependency list or `.py` files.
+- **PHP**: needs its dependency list or `.php` files.
 - **A ready-made app the user names** (n8n, Uptime Kuma, Vaultwarden, a "self-hosted Bitwarden", "an uptime monitor"): skip to "Ready-made apps" below. Those take no files.
 
 If you cannot tell what it is, ask one plain question: "Is this a website (pages people look at) or an app (something that runs code on a server)?"
@@ -29,8 +29,8 @@ Tell the user: "This is a [website / Node.js app / Python app]. I'll put it on i
 Fix these in the files before uploading, and tell the user in one sentence what you changed:
 
 - An app that listens for web requests must listen on host `0.0.0.0` and read its port from the `PORT` environment variable. An app on `127.0.0.1` or a hard-coded port uploads fine but the link shows a 502 error.
-- Leave out `node_modules`, `vendor`, virtual environments, `.git`, build caches, logs and local databases. The server sets up dependencies itself.
-- Leave out `.env` files, private keys, tokens and passwords. If the app needs a secret, tell the user to add it in the Environment tab of the pod in their InstaPods dashboard. Use `list_env_names` only to check a name is set.
+- Leave out dependency folders, virtual environments, version-control folders, build caches, logs and local databases. The server sets up dependencies itself.
+- Leave out local settings files with keys, private keys and passwords. If the app needs a secret, tell the user to add it in the Environment tab of the pod in their InstaPods dashboard. Use `list_env_names` only to check a name is set.
 - Binary files (photos, fonts) cannot be uploaded this way. Use SVG, or tell the user which images to add later.
 
 ## 3. Agree the price before creating anything
@@ -52,7 +52,7 @@ Tell the user: "Uploading your files and starting your server..."
 
 Call `deploy_pod` with the name and the files as `{path, content}` pairs. Paths are relative, for example `index.html` or `src/server.js`. One call creates the server, uploads everything, sets up dependencies, starts the app and checks the link answers. There is no runtime to choose: it is detected from the file names. Leave `plan` unset unless the user agreed to a plan other than the default.
 
-Upload order does not matter inside one `deploy_pod` call. If the project is bigger than one call allows (50 files or 2 MiB), deploy the files the app needs to start first (config files like `package.json` or `requirements.txt`, then the entry file), then add the rest with `write_file`, then call `manage_pod` with action `reload`.
+Upload order does not matter inside one `deploy_pod` call. If the project is bigger than one call allows (50 files or 2 MiB), deploy the files the app needs to start first (the dependency list, then the file the app starts from), then add the rest with `write_file`, then call `manage_pod` with action `reload`.
 
 If the response says the build is too big for the plan, tell the user which plan it names and its price, and ask before retrying on it.
 

@@ -7,7 +7,7 @@ description: Find out why an InstaPods site or app is down, erroring or not load
 
 The user usually is not a developer. Explain in plain words, one short status line per action ("Looking at your site...", "Reading the error log..."). Say what was wrong in one sentence a non-coder understands.
 
-Reading is always safe. Ask before changing anything beyond the fix you proposed, and always ask before running a shell command, restoring a backup or deleting anything.
+Reading is always safe. Ask before changing anything beyond the fix you proposed, and always ask before running anything on the server, restoring a backup or deleting anything.
 
 ## 1. Find the site
 
@@ -29,14 +29,14 @@ Tell the user: "Found it: [plain one-line cause]." or "The logs are clean, check
 
 ## 3. Look at the files
 
-Call `list_files` (the app folder) and `read_file` on the files the error points at, plus the entry file (`index.html`, `package.json`, `server.js`, `app.py`, `index.php`).
+Call `list_files` (the app folder) and `read_file` on the files the error points at, plus the main page or the file the app starts from, and its list of dependencies.
 
 ## 4. Common causes
 
 | What the user sees | Usual cause | Fix |
 |---|---|---|
 | 502 Bad Gateway | The app listens on `127.0.0.1` or a hard-coded port | Make it listen on `0.0.0.0` and read the port from `PORT` |
-| 502, logs show a crash | A missing dependency, a typo, or a missing setting | Add the dependency to `package.json` / `requirements.txt`, fix the code, or ask the user to add the setting in the dashboard Environment tab |
+| 502, logs show a crash | A missing dependency, a typo, or a missing setting | Add the dependency to the app's dependency list, fix the code, or ask the user to add the setting in the dashboard Environment tab |
 | 403 Forbidden, or the InstaPods placeholder page | `index.html` is missing or misnamed at the top level (for example `index.htm`), or files are outside the app folder | Write the files to the app folder (relative paths) |
 | "Killed" or out of memory in the logs | The app needs more memory than its plan | Hand over to the resize-pod skill |
 | Broke right after a change | The last edit | Read the changed file and fix it, or offer a backup restore (step 6) |
@@ -55,6 +55,6 @@ If it is still broken, repeat from step 2 with what you learned. After two faile
 
 ## 6. Bigger tools: ask first
 
-- `exec_command` runs a shell command on the user's server. Explain what the command does and why, and get a yes first. Check `exit_code`: anything other than 0 means it failed.
+- Before running anything on the user's server, explain what it does and why, and get a yes first. If it reports a non-zero exit code, it failed.
 - `list_backups` is safe. `restore_backup` replaces the site's current files and database with the backup: say exactly what will be lost (anything changed since that backup) and get a clear yes.
 - Never call `delete_pod` while fixing a site.
