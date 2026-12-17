@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "instapods",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Deploy apps to InstaPods and manage the pods they run on.",
   "author": {
     "name": "InstaPods",
@@ -104,7 +104,7 @@
       },
       "publication": {
         "countries": [],
-        "release_notes": "Version 1.1.0: adds two skills, fix-my-site (diagnose and repair a site that is down or erroring) and resize-pod (explain plan options and change plan only after agreement), and rewrites deploy-app for non-developers around the one-call deploy_pod tool, with price agreement before any pod is created, trial handling and a readiness check before a link is reported as live."
+        "release_notes": "Version 1.2.0: adds five skills (self-host-app, add-api-keys, undo-changes, send-emails, move-from-lovable) on top of deploy-app, fix-my-site and resize-pod."
       }
     }
   }
