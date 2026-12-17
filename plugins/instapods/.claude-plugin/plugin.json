@@ -1,7 +1,7 @@
 {
   "name": "instapods",
   "displayName": "InstaPods",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Put the app or website you built with Claude online with a live HTTPS link in about a minute, and fix it when it breaks. Your own Linux server from $3/month flat, no surprise bills.",
   "author": {
     "name": "InstaPods",
@@ -25,7 +25,16 @@
     "php",
     "n8n",
     "self-hosted apps",
-    "cheap hosting"
+    "cheap hosting",
+    "self-host n8n",
+    "api keys",
+    "undo changes",
+    "backups",
+    "send email",
+    "move from lovable",
+    "lovable",
+    "bolt",
+    "vibe coding"
   ],
   "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://docs.instapods.com/mcp/overview",

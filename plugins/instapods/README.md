@@ -23,6 +23,9 @@ Then sign in to InstaPods when asked. No account yet? Sign up free at https://ap
 - "My site is slow. Move it to a bigger plan."
 - "Host my portfolio website."
 - "Set up n8n for me."
+- "Add my OpenAI key to my app."
+- "Undo that last change."
+- "Move my Lovable app to my own server."
 
 ## What it can put online
 
@@ -32,11 +35,16 @@ Then sign in to InstaPods when asked. No account yet? Sign up free at https://ap
 
 ## What's inside
 
-Three skills that teach Claude the safe way to do each job:
+Eight skills that teach Claude the safe way to do each job:
 
 - **deploy-app**: puts your site or app online, checks the link really works, and hands it back in plain words.
 - **fix-my-site**: finds out why a site is down or erroring, fixes it, and confirms it is back.
 - **resize-pod**: explains plan options and prices in plain words, and only changes plan when you say yes.
+- **self-host-app**: sets up a ready-made open-source app such as n8n, Uptime Kuma or Vaultwarden.
+- **add-api-keys**: puts your API keys on the server, where visitors can't see them, never in the web page.
+- **undo-changes**: takes a backup before risky changes and rolls your site back when something goes wrong.
+- **send-emails**: lets your app send sign-up, password-reset and contact-form email, from your own domain if you like.
+- **move-from-lovable**: moves an app from Lovable, Bolt, Replit, v0 or Base44 to your own server.
 
 ## What this plugin runs and connects to
 
