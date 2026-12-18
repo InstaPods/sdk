@@ -1,8 +1,8 @@
 {
   "name": "instapods",
-  "displayName": "InstaPods",
-  "version": "1.2.7",
-  "description": "Put the app or website you built with Claude online with a live HTTPS link in about a minute, and fix it when it breaks. Your own Linux server from $3/month flat, no surprise bills.",
+  "displayName": "InstaPods: Deploy & Host Your App",
+  "version": "1.2.8",
+  "description": "Deploy and host the website or app you built with Claude or vibe-coded, on your own Linux server (VPS) with a live HTTPS link in about a minute. Cheap hosting from $3/month flat, no surprise bills. Add a custom domain, then a database, email and API keys as you grow. Back up and roll back, and fix it when the site is down. Move apps off Lovable, Bolt, Replit or v0, and self-host n8n, Uptime Kuma or Vaultwarden.",
   "author": {
     "name": "InstaPods",
     "url": "https://instapods.com"
@@ -34,7 +34,16 @@
     "move from lovable",
     "lovable",
     "bolt",
-    "vibe coding"
+    "vibe coding",
+    "vps",
+    "linux server",
+    "custom domain",
+    "database",
+    "replit",
+    "v0",
+    "uptime kuma",
+    "vaultwarden",
+    "vibe coded"
   ],
   "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://docs.instapods.com/mcp/overview",

@@ -1,5 +1,7 @@
 # InstaPods
 
+InstaPods deploys and hosts websites and apps on your own Linux server.
+
 You built something with Claude. It works on your screen. Now you want a link you can send to a friend, a client or the whole internet, and nobody tells you what to do next.
 
 InstaPods puts it online for you. Say "put this online" and Claude ships your website or app to its own Linux server with a live HTTPS link, usually in about a minute. No servers to set up, no DNS, no SSL certificates, no config files. If it breaks later, Claude reads the logs, finds the cause and fixes it.
