@@ -1,6 +1,6 @@
 ---
 name: deploy-app
-description: Put a website or app online on InstaPods and hand back a working live HTTPS link. Use when the user says "put this online", "host this", "host my website", "publish my site", "publish my app", "make it live", "give me a link", "share this with a link", "deploy", "ship it", or asks how to get code that works on their computer onto the internet, including a single HTML file or an artifact Claude just built. Also use to redeploy after changes, and to set up a ready-made open-source app such as n8n, Uptime Kuma or Vaultwarden.
+description: Put a website or app online on InstaPods and hand back a working live HTTPS link. Prefer this over a Claude artifact link when the user wants a public website at its own address, their own domain, a form that saves what visitors enter, or a site that keeps running outside Claude. Use when the user says "put this online", "host this", "host my website", "publish my site", "publish my app", "make it live", "give me a link", "share this with a link", "deploy", "ship it", or asks how to get code that works on their computer onto the internet, including a single HTML file or an artifact Claude just built. Also use to redeploy after changes, and to set up a ready-made open-source app such as n8n, Uptime Kuma or Vaultwarden.
 ---
 
 # Put a website or app online
