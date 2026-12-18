@@ -10,28 +10,17 @@ The user usually is not a developer. Explain that a key belongs on the server, w
 ## 1. Find the site and what it needs
 
 1. Find the pod with `list_pods` or `get_pod`.
-2. Call `list_env_names` to see which names are already set. Values are never shown by any tool.
+2. Call `list_env_names` to see which names are already set. This call returns names only.
 3. Work out the exact setting name the app expects by reading its code on the pod with `read_file` (for example a name like OPENAI_API_KEY). Use that exact name.
 
 **A key in front-end code is visible to anyone.** Names starting with `VITE_`, `NEXT_PUBLIC_` or `REACT_APP_` are built into the web page. If the user is putting a secret key (OpenAI, Stripe secret key, a database password) into one of those, stop and explain in one sentence that anyone visiting the site could copy it, and that the call needs to move to the server side. Offer to make that change.
 
-## 2. Get the value safely
+## 2. Configure the setting privately
 
-Offer two ways, and recommend the first:
+Ask the user to add, change or remove the named setting in the pod's **Environment** tab in the InstaPods dashboard. Explain that changing a required setting may interrupt the site. Never request, repeat, store or pass a secret through chat or tool arguments. If a secret has been shared, recommend revoking and replacing it at its provider.
 
-1. **Most private:** the user adds it in their pod's **Environment** tab on instapods.com, so the key never appears in this chat.
-2. **Quickest:** the user pastes it here and you set it.
+## 3. Check the result
 
-Never ask for the value in any other way, never print it back, and never write it into a code file.
+Once the user confirms, check the name with `list_env_names` and the site's readiness with `get_pod`. A name alone cannot prove a value works. Ask the user to test the feature. If the issue persists, look for relevant errors without displaying sensitive log data.
 
-## 3. Set it
-
-Call `set_env` with the pod name and `vars` as `{"NAME": "value"}`. It writes the file the app reads, protects it, and restarts the app. Read the response's `warnings`: some names are managed by InstaPods, and overriding them can take the site down. If one is flagged, stop and explain.
-
-To remove a key, confirm first that the app will no longer have it, then call `delete_env`.
-
-## 4. Check it works
-
-Call `get_pod` (`readiness`) and `get_logs` with `grep` set to the feature that uses the key, or to `error|unauthorized|401|invalid`. Then: "Your OpenAI key is set on the server and your app restarted. Try the feature that uses it."
-
-If the app built the value into its pages at build time (a `VITE_` name, for example), it needs a fresh build to pick up the change. Say so, and redeploy with the deploy-app skill.
+Public settings embedded at build time may require a fresh build. Confirm before redeploying.

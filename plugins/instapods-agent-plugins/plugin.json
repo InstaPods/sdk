@@ -1,31 +1,53 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "instapods",
-  "version": "1.2.0",
-  "description": "Deploy apps to InstaPods and manage the pods they run on.",
+  "version": "1.3.0",
+  "description": "Deploy and host web apps on your own Linux server (VPS). Self-host n8n, Uptime Kuma, Vaultwarden or FreeScout. Move apps off Lovable, Bolt, Replit or v0 by deploying your exported code from GitHub. Get an HTTPS link and connect a custom domain.",
   "author": {
     "name": "InstaPods",
     "url": "https://instapods.com"
   },
   "homepage": "https://instapods.com",
   "keywords": [
-    "hosting",
     "deploy",
-    "web apps",
-    "self-hosted",
-    "devops"
+    "web hosting",
+    "self-hosted apps",
+    "n8n",
+    "uptime kuma",
+    "vaultwarden",
+    "freescout",
+    "vps",
+    "linux server",
+    "custom domain",
+    "host my website",
+    "publish website",
+    "static site",
+    "github",
+    "cheap hosting",
+    "lovable",
+    "bolt",
+    "replit",
+    "v0",
+    "vibe coded",
+    "database",
+    "backups",
+    "node.js",
+    "python",
+    "php"
   ],
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "InstaPods",
-        "shortDescription": "Deploy and manage your apps",
-        "longDescription": "Deploy apps to InstaPods and operate them from the conversation. Each pod provides a Linux server and a public HTTPS URL. Use the connected account to deploy Node.js, Python, PHP, Go, or static-site code, or launch an application from the 1-Click catalog.\n\nInspect pod status and readiness, read application logs and files, edit source files, and start, stop, restart, or reload an app. Run shell commands inside a pod you own. Collect visitor feedback on a shared preview and review or update its status.\n\nThis plugin is for developers and builders working with their own apps and open-source applications. Access is scoped to the team associated with the authenticated account. Sign in with an InstaPods account using OAuth.\n\nDeployment accepts up to 50 text files and 2 MiB per call. Existing files at the same paths can be overwritten. Commands run as the unprivileged instapod user. Deleting a pod permanently removes its files and database. A running pod may still have an unhealthy public URL; check readiness before relying on it. Any expiry reported by the service applies to that pod.\n\nThe environment listing tool returns variable names. Configure credentials in your InstaPods dashboard rather than sharing them in the conversation. Account entitlements and resource availability may limit deployment or other operations.",
+        "shortDescription": "Deploy and host web apps",
+        "longDescription": "Deploy and host websites and web apps on your own Linux server (VPS), called a pod. Get an HTTPS link and connect a custom domain you own.\n\nChoose from self-hosted apps like n8n for automation, Uptime Kuma for monitoring, Vaultwarden for password management and FreeScout for customer support.\n\nMove apps off Lovable, Bolt, Replit or v0 by exporting your code to GitHub. Deploy the repository from chat and follow the build. New pushes to the connected branch redeploy the app. External databases and sign-in services stay with their providers.\n\nYou can also use InstaPods for web hosting without GitHub. Upload a static site or a Node.js, Python, PHP or Go app. Each upload accepts up to 50 text files and 2 MiB. Files at matching paths can be overwritten.\n\nCheck whether your site is reachable, read logs to diagnose a 502 error, or back up a pod before editing files. Restoring a backup replaces the pod's current files and databases.\n\nSign in with your InstaPods account. Creating or resizing a pod can change your bill. App requirements vary. Managed PostgreSQL, MySQL, Redis and email sending require an eligible account. Add secrets in the InstaPods dashboard and keep them out of chat.",
         "developerName": "InstaPods",
         "category": "Developer Tools",
         "capabilities": [
-          "Deploy application source files",
-          "Launch applications from the 1-Click catalog",
+          "Deploy web apps from files or a GitHub repository",
+          "Self-host apps from the InstaPods catalog",
+          "Connect a custom domain and check DNS",
+          "Back up and restore a pod",
           "Inspect pod status and public readiness",
           "Read application logs and files",
           "Edit files and reload an app",
@@ -39,8 +61,8 @@
         "termsOfServiceURL": "https://instapods.com/terms/",
         "defaultPrompt": [
           "What do I have running on InstaPods right now?",
-          "Put this app online and give me the URL.",
-          "My pod is returning 502. Check the logs and tell me what broke."
+          "Deploy my web app from GitHub and help me connect a custom domain.",
+          "Can I self-host n8n, Uptime Kuma, Vaultwarden or FreeScout on InstaPods?"
         ],
         "brandColor": "#16A34A",
         "brandColorDark": "#4ADE80",
@@ -65,19 +87,19 @@
             {
               "description": "Deploy an off-the-shelf application from the 1-Click catalog.",
               "prompt": "On my InstaPods reviewer account, launch the n8n catalog app as review-n8n.",
-              "tools_triggered": "list_apps, create_pod",
+              "tools_triggered": "list_apps, list_pods, create_pod, get_pod",
               "expected_behavior": "Looks up n8n, checks its catalog slug and requirements, explains the resource creation and applicable plan before obtaining agreement, then calls create_pod with app_type n8n. Returns the resulting HTTPS URL and readiness or setup limitations; does not claim healthy serving from running status alone. Does not collect credentials or card data."
             },
             {
               "description": "Ship the user's own code to a live URL in one step.",
               "prompt": "Deploy this Node.js app on my reviewer account as review-demo. File package.json: {\"name\":\"review-demo\",\"version\":\"1.0.0\",\"scripts\":{\"start\":\"node server.js\"}}. File server.js: const http = require(\"node:http\"); http.createServer((req, res) => { res.writeHead(200, {\"Content-Type\":\"text/plain\"}); res.end(\"Hello from the review\"); }).listen(Number(process.env.PORT || 3000), \"0.0.0.0\");",
-              "tools_triggered": "deploy_pod",
+              "tools_triggered": "list_pods, deploy_pod",
               "expected_behavior": "Calls deploy_pod with the two text files and name review-demo after explaining persistent resource creation and resolving consent. Checks public and reason; gives the HTTPS URL as live only when public is true. Reports setup failure or expiry accurately, along with the returned plan. Does not collect secrets or payment details."
             },
             {
               "description": "Move an existing pod to a larger plan when it needs more memory.",
               "prompt": "For the review-demo pod we just deployed, move it to the build plan. Confirm any restart and billing change before changing it.",
-              "tools_triggered": "change_plan",
+              "tools_triggered": "get_pod, change_plan",
               "expected_behavior": "Explains the restart and billing effect, obtains confirmation, calls change_plan for review-demo with plan build, then reports the returned allocation and outcome. If account standing or capacity prevents the change, reports the error accurately. Does not collect card details or process a payment."
             }
           ],
@@ -100,11 +122,11 @@
           ]
         },
         "commerce": true,
-        "commerce_description": "The hosted MCP surface manages paid app hosting. list_plans and list_apps expose plan prices; create_pod and deploy_pod can create billed resources and open a first billing cycle; change_plan can change recurring hosting charges. Shared server instructions and UI also refer to prices and account billing. No dedicated tool takes card details or directly processes a payment. Payments and payment-method changes occur on the InstaPods website."
+        "commerce_description": "InstaPods hosts apps on a paid account. list_plans and list_apps expose prices. create_pod, deploy_pod and deploy_from_repo can create billable resources. A first billed pod can start a monthly billing cycle. change_plan can change recurring charges. Payments and card details are handled on the InstaPods website."
       },
       "publication": {
         "countries": [],
-        "release_notes": "Version 1.2.0: adds five skills (self-host-app, secure-api-keys, undo-changes, send-emails, move-from-lovable) on top of deploy-app, fix-my-site and resize-pod."
+        "release_notes": "Updated web hosting and self-hosted app descriptions, search terms and prompts. Refreshed the bundled skills with guidance for GitHub deployments, custom domains and secure settings."
       }
     }
   }
