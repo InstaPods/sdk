@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "instapods",
-  "version": "1.3.0",
-  "description": "Deploy and host web apps on your own Linux server (VPS). Self-host n8n, Uptime Kuma, Vaultwarden or FreeScout. Move apps off Lovable, Bolt, Replit or v0 by deploying your exported code from GitHub. Get an HTTPS link and connect a custom domain.",
+  "version": "1.3.1",
+  "description": "Deploy and host web apps on your own Linux server (VPS). Self-host n8n, Uptime Kuma, Vaultwarden or FreeScout. Deploy from a Git repository or upload your files, get an HTTPS link and connect a custom domain.",
   "author": {
     "name": "InstaPods",
     "url": "https://instapods.com"
@@ -22,29 +22,27 @@
     "host my website",
     "publish website",
     "static site",
-    "github",
-    "cheap hosting",
-    "lovable",
-    "bolt",
-    "replit",
-    "v0",
-    "vibe coded",
     "database",
     "backups",
     "node.js",
     "python",
-    "php"
+    "php",
+    "git deployment",
+    "website migration",
+    "https",
+    "go",
+    "site monitoring"
   ],
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "InstaPods",
         "shortDescription": "Deploy and host web apps",
-        "longDescription": "Deploy and host websites and web apps on your own Linux server (VPS), called a pod. Get an HTTPS link and connect a custom domain you own.\n\nChoose from self-hosted apps like n8n for automation, Uptime Kuma for monitoring, Vaultwarden for password management and FreeScout for customer support.\n\nMove apps off Lovable, Bolt, Replit or v0 by exporting your code to GitHub. Deploy the repository from chat and follow the build. New pushes to the connected branch redeploy the app. External databases and sign-in services stay with their providers.\n\nYou can also use InstaPods for web hosting without GitHub. Upload a static site or a Node.js, Python, PHP or Go app. Each upload accepts up to 50 text files and 2 MiB. Files at matching paths can be overwritten.\n\nCheck whether your site is reachable, read logs to diagnose a 502 error, or back up a pod before editing files. Restoring a backup replaces the pod's current files and databases.\n\nSign in with your InstaPods account. Creating or resizing a pod can change your bill. App requirements vary. Managed PostgreSQL, MySQL, Redis and email sending require an eligible account. Add secrets in the InstaPods dashboard and keep them out of chat.",
+        "longDescription": "Deploy and host websites and web apps on your own Linux server (VPS), called a pod. Get an HTTPS link and connect a custom domain you own.\n\nChoose from self-hosted apps like n8n for automation, Uptime Kuma for monitoring, Vaultwarden for password management and FreeScout for customer support.\n\nMoving an existing app? Deploy your exported code from a Git repository and follow the build in chat. Each push to the connected branch redeploys the app. External databases and sign-in services stay with their providers.\n\nFor web hosting without a repository, upload a static site or a Node.js, Python, PHP or Go app. Each upload accepts up to 50 text files and 2 MiB. Files at matching paths can be overwritten.\n\nCheck whether your site is reachable, read logs to diagnose a 502 error, or back up a pod before editing files. Restoring a backup replaces the pod's current files and databases.\n\nSign in with your InstaPods account. Creating or resizing a pod can change your bill. App requirements vary. Managed PostgreSQL, MySQL, Redis and email sending require an eligible account. Add secrets in the InstaPods dashboard and keep them out of chat.",
         "developerName": "InstaPods",
         "category": "Developer Tools",
         "capabilities": [
-          "Deploy web apps from files or a GitHub repository",
+          "Deploy web apps from files or a Git repository",
           "Self-host apps from the InstaPods catalog",
           "Connect a custom domain and check DNS",
           "Back up and restore a pod",
@@ -61,7 +59,7 @@
         "termsOfServiceURL": "https://instapods.com/terms/",
         "defaultPrompt": [
           "What do I have running on InstaPods right now?",
-          "Deploy my web app from GitHub and help me connect a custom domain.",
+          "Deploy my web app from a Git repository and help me connect a custom domain.",
           "Can I self-host n8n, Uptime Kuma, Vaultwarden or FreeScout on InstaPods?"
         ],
         "brandColor": "#16A34A",
@@ -126,7 +124,7 @@
       },
       "publication": {
         "countries": [],
-        "release_notes": "Updated web hosting and self-hosted app descriptions, search terms and prompts. Refreshed the bundled skills with guidance for GitHub deployments, custom domains and secure settings."
+        "release_notes": "Clarified how to deploy exported code from a Git repository. Updated the listing, search terms and skill descriptions, and renamed the repository deployment skill."
       }
     }
   }

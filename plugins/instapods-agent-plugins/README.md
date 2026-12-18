@@ -1,7 +1,5 @@
-# InstaPods: Agent Plugins package (ChatGPT, Codex, Copilot and others)
+# InstaPods
 
-This folder is the vendor-neutral Agent Plugins 1.0 package (`plugin.json` with the agent-plugins.org `$schema`, `mcp.json`, `assets/`, `skills/`). It is used for the OpenAI Plugins Directory (uploaded as a ZIP), GitHub Copilot, Grok Build, Kiro and Antigravity.
+Deploy and host web apps from source files or a Git repository. Connect a custom domain, check site availability and restore backups.
 
-The Claude directory plugin lives in `../instapods/`. It has to stay separate, because Anthropic's directory refuses a new plugin that contains any image other than its icon.
-
-`skills/` is based on `../instapods/skills/`. When syncing, preserve the portable wording, dashboard-only handling of secrets, account and consent checks, and the live GitHub deployment workflow. Check the [OpenAI listing rules](https://developers.openai.com/plugins/plugin-guidelines) before copying descriptions or pricing examples.
+This portable Agent Plugins package contains the manifest, server connection, icons and eight skills. Repository deployments use the `deploy-from-repo` skill. Enter private settings in the InstaPods dashboard and keep secrets out of chat.

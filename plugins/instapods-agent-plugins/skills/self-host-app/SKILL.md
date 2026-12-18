@@ -1,6 +1,6 @@
 ---
 name: self-host-app
-description: Set up a ready-made open-source app on InstaPods, running on its own server with a live HTTPS link. Use when the user says "set up n8n", "self-host n8n", "set up Uptime Kuma", "host FreeScout", "self-host Bitwarden" or "Vaultwarden", "I want an uptime monitor", "I want my own password manager", "self-hosted alternative to Zapier / Notion / Calendly", "what's the self-hosted version of X", or names an open-source app they want running.
+description: Set up a self-hosted app from the InstaPods catalog. Use when the user wants to run n8n, Uptime Kuma, Vaultwarden or FreeScout, or requests an automation tool, uptime monitor, password manager or help desk.
 ---
 
 # Set up a ready-made app
@@ -9,7 +9,7 @@ The user usually is not a developer. They want a tool running, not a project. Ta
 
 ## 1. Find the app
 
-Call `list_apps` with `query` set to what the user named (an app name, or the product it replaces, such as "Zapier" or "Bitwarden"). Each entry has the `slug`, what it `replaces`, its smallest plan (`min_plan`) and that plan's price (`min_plan_price_monthly_cents`).
+Call `list_apps` with `query` set to the requested app or function. Verify the catalog slug, minimum requirements and any required settings before proceeding.
 
 - One clear match: use it.
 - Several matches may fit. Offer two or three by function and ask which the user wants.
