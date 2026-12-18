@@ -1,6 +1,6 @@
 ---
 name: deploy-app
-description: Deploy and host a website or app on InstaPods and return a working HTTPS link. Use when the user wants a public site at its own address, a custom domain, a form that saves visitor data, or an app that keeps running outside chat. Examples include "put this online", "host my website", "publish my site", "make it live", "give me a link" and "deploy my app". Accept a single HTML file, code from the conversation or a GitHub repository. Also use for updates or to self-host n8n, Uptime Kuma, Vaultwarden or FreeScout.
+description: Deploy and host a website or app on InstaPods and return a working HTTPS link. Use when the user wants a public site at its own address, a custom domain, a form that saves visitor data, or an app that keeps running outside chat. Examples include "put this online", "host my website", "publish my site", "make it live", "give me a link" and "deploy my app". Accept a single HTML file, code from the conversation or a Git repository. Also use for updates or to self-host n8n, Uptime Kuma, Vaultwarden or FreeScout.
 ---
 
 # Put a website or app online
@@ -11,7 +11,7 @@ Use only the InstaPods tools. Never ask for passwords, API keys or card details 
 
 ## 1. Work out what the user has
 
-Find the code in the workspace, the conversation or a GitHub repository. For a repository, follow the move-from-lovable skill, which also covers general GitHub deployments.
+Find the code in the workspace, the conversation or a Git repository. For a repository, follow the deploy-from-repo skill.
 
 - **One HTML file** can be saved as `index.html`. Include any CSS and JavaScript it needs.
 - **A static website** (HTML, CSS, images as text such as SVG): `index.html` must be at the top level.
@@ -29,7 +29,7 @@ Fix these in the files before uploading, and tell the user in one sentence what 
 - A web server should listen on `0.0.0.0` and read its port from `PORT`.
 - Upload only the project's own files. Leave out folders the server rebuilds itself, logs and local databases.
 - Leave out local settings files with keys, private keys and passwords. If the app needs a secret, tell the user to add it in the Environment tab of the pod in their InstaPods dashboard. Use `list_env_names` only to check a name is set.
-- Use a GitHub repository for binary assets or projects over the direct upload limits.
+- Use a Git repository for binary assets or projects over the direct upload limits.
 
 ## 3. Confirm the deployment
 

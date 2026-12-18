@@ -1,13 +1,13 @@
 ---
-name: move-from-lovable
-description: Move an app built in Lovable, Bolt, Replit or v0 to the user's own InstaPods server with a live link and their own domain. Also use to deploy a GitHub repository. Use when the user says "move my Lovable app", "host my Lovable app myself", "leave Lovable", "deploy my Bolt app", "move off Replit", "export from Lovable", "Lovable is too expensive", or wants to own the code and hosting of an app made in an AI app builder.
+name: deploy-from-repo
+description: Deploy a web app to InstaPods from a Git repository. Use when the user wants to move an existing app, publish exported source code, connect a branch or redeploy a commit. Check the build and verify the public HTTPS link.
 ---
 
-# Move an app off an AI app builder
+# Deploy an app from a Git repository
 
 ## 1. Locate the exported code
 
-Ask which builder the user used and whether they have exported the source to GitHub. Get the repository URL, intended branch and project folder. Never ask for tokens. If a private repository needs authorization, have the user connect GitHub in InstaPods.
+Ask for the repository URL, intended branch and project folder. If the project is still in an app builder, ask the user to export the source to a repository first. Never ask for tokens. If a private repository needs authorization, have the user connect GitHub in InstaPods.
 
 Explain that this moves the code and hosting. External databases, authentication services and data stay with their providers. Check what the app still needs before switching traffic.
 
@@ -15,7 +15,7 @@ Explain that this moves the code and hosting. External databases, authentication
 
 Use `list_pods` to check the proposed name. A new pod can incur monthly charges and requires an eligible account. An existing pod must already be connected to the same repository. Explain that later pushes to the connected branch redeploy automatically. Confirm the target, branch, recurring costs and any changes to an existing site before proceeding.
 
-## 3. Deploy from GitHub
+## 3. Deploy the repository
 
 Call `deploy_from_repo` with `name` and `repo`. Include `branch` and `subdirectory` when needed. Follow the build with `get_deployment` for that pod. While it is in progress, check again after 30 to 60 seconds. If it fails, explain the error and diagnosis without revealing sensitive data.
 

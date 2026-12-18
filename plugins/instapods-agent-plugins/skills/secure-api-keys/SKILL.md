@@ -1,6 +1,6 @@
 ---
 name: secure-api-keys
-description: Add, change or remove an API key or other secret setting on an InstaPods site, safely on the server instead of in the browser code. Use when the user says "add my OpenAI key", "add my API key", "set my Stripe key", "connect Supabase", "my app needs a database URL", "keep my API key secret", "my key is exposed in the frontend", "set an environment variable", "env file", or the app fails because a key or setting is missing.
+description: Help the user configure API keys, database URLs and other private settings in the InstaPods dashboard. Use for missing environment variables, changes to server settings or secrets exposed in browser code. Check names only and keep values out of chat.
 ---
 
 # Add an API key or secret setting
@@ -11,9 +11,9 @@ The user usually is not a developer. Explain that a key belongs on the server, w
 
 1. Find the pod with `list_pods` or `get_pod`.
 2. Call `list_env_names` to see which names are already set. This call returns names only.
-3. Work out the exact setting name the app expects by reading its code on the pod with `read_file` (for example a name like OPENAI_API_KEY). Use that exact name.
+3. Identify the setting name the app expects from the relevant source code using `read_file`. Avoid secret files and use only the name.
 
-**A key in front-end code is visible to anyone.** Names starting with `VITE_`, `NEXT_PUBLIC_` or `REACT_APP_` are built into the web page. If the user is putting a secret key (OpenAI, Stripe secret key, a database password) into one of those, stop and explain in one sentence that anyone visiting the site could copy it, and that the call needs to move to the server side. Offer to make that change.
+**A key in front-end code is visible to visitors.** Settings with prefixes such as `VITE_`, `NEXT_PUBLIC_` or `REACT_APP_` may be built into web pages. If a private key or database password would be exposed, explain the risk and offer to move the operation to the server.
 
 ## 2. Configure the setting privately
 
