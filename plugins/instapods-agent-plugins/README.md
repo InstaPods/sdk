@@ -4,4 +4,4 @@ This folder is the vendor-neutral Agent Plugins 1.0 package (`plugin.json` with 
 
 The Claude directory plugin lives in `../instapods/`. It has to stay separate, because Anthropic's directory refuses a new plugin that contains any image other than its icon.
 
-`skills/` here is a copy of `../instapods/skills/`. When skills change there, copy them here before the next non-Claude submission.
+`skills/` is based on `../instapods/skills/`. When syncing, preserve the portable wording, dashboard-only handling of secrets, account and consent checks, and the live GitHub deployment workflow. Check the [OpenAI listing rules](https://developers.openai.com/plugins/plugin-guidelines) before copying descriptions or pricing examples.

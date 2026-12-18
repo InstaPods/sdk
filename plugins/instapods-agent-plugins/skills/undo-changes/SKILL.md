@@ -9,9 +9,9 @@ The user usually is not a developer. Backups are snapshots of the site's files a
 
 ## Take a backup before risky work
 
-Before a big change (a redesign, a database change, deleting files), offer: "Want me to save a backup first, so we can undo it if needed?" Then call `create_backup` with a short `note` such as "before redesign". It runs in the background, usually under a minute: call `list_backups` to see it finish.
+Before a big change (a redesign, a database change, deleting files), offer: "Want me to save a backup first, so we can undo it if needed?" After confirmation, call `create_backup` with a short `note` such as "before redesign". It runs in the background. Call `list_backups` to see it finish.
 
-If it is refused because the plan's backup slots are full, say so plainly: the user can delete an old backup or move to a bigger plan (resize-pod skill) on instapods.com.
+If it is refused because the plan's backup slots are full, say so plainly: ask the user to review existing backups in the dashboard.
 
 ## Undo a change
 
@@ -24,6 +24,6 @@ If it is refused because the plan's backup slots are full, say so plainly: the u
 
 ## Check it worked
 
-Call `list_backups` until the backup shows completed again, then `get_pod` until `readiness` is healthy. Then: "Your site is back to yesterday 09:30. Open https://... and check it looks right."
+Call `list_backups` until the backup shows completed again, then `get_pod` until `readiness` is healthy. Then: "Your site is back to yesterday 09:30. Open [their link] and check it looks right."
 
 Never restore without a clear yes, and never restore a backup that is not completed.
