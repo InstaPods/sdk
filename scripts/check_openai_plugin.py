@@ -18,6 +18,22 @@ TOOLS = {
     "deploy_from_repo": {"name", "pod_id", "repo"},
 }
 WRITES = {"deploy_pod", "deploy_from_repo"}
+# Staged server experiment only. The uploaded package and its review cases
+# continue to target the six tools above until the scan has been evaluated.
+ROUND_ONE_READS = {
+    "list_domains": {"name"},
+    "list_backups": {"name"},
+    "list_files": {"name", "path"},
+    "list_env_names": {"name"},
+}
+# Explicit response fields for the new reads. A change here needs review even
+# when the OAuth scope and the read-only annotation have stayed the same.
+LIST_FIELDS = {
+    "list_domains": ("domains", {"url"}, {"domain", "status", "ssl_status", "live", "detail", "updated_at"}),
+    "list_backups": ("backups", {"total"}, {"status", "trigger", "size_bytes", "created_at", "finished_at", "detail"}),
+    "list_files": ("entries", {"path", "truncated"}, {"name", "type", "size_bytes"}),
+    "list_env_names": ("names", {"omitted"}, set()),
+}
 
 
 def check(condition, message):
@@ -25,19 +41,53 @@ def check(condition, message):
         raise SystemExit("FAIL " + message)
 
 
-def check_server(payload):
+def tool_map(payload):
     data = payload.get("result", payload)
-    tools = data["tools"]
-    check(len(tools) == len(TOOLS) and {t["name"] for t in tools} == TOOLS.keys(),
-          "unexpected or missing tools on restricted route")
-    for tool in tools:
-        name = tool["name"]
+    check(not data.get("nextCursor"), "supply all pages of tools/list")
+    tools = data.get("tools")
+    check(isinstance(tools, list) and all(isinstance(t, dict) and t.get("name") for t in tools),
+          "supply a tools/list response")
+    by_name = {t["name"]: t for t in tools}
+    check(len(by_name) == len(tools), "duplicate tool name")
+    return by_name
+
+
+def check_read_output(name, schema):
+    field, extra, item_fields = LIST_FIELDS[name]
+    props = schema.get("properties", {})
+    check(set(props) == {"pod", "pod_id", "count", field} | extra,
+          name + " unexpected output fields")
+    check(props[field].get("type") == "array", name + " missing list")
+    item = props[field].get("items", {})
+    if item_fields:
+        check(item.get("type") == "object" and set(item.get("properties", {})) == item_fields,
+              name + " unexpected list entry fields")
+    else:
+        check(item.get("type") == "string", name + " must return names only")
+
+
+def check_server(payload, baseline=None):
+    tools = tool_map(payload)
+    expected = dict(TOOLS)
+    if baseline is not None:
+        original = tool_map(baseline)
+        check(original.keys() == TOOLS.keys(), "expected the original six-tool baseline")
+        for name, tool in original.items():
+            check(tools.get(name) == tool, name + " differs from baseline")
+        expected.update({name: {"name"} for name in ROUND_ONE_READS})
+    check(tools.keys() == expected.keys(), "unexpected or missing tools on restricted route")
+    for name, tool in tools.items():
         check(tool.get("_meta", {}).get("securitySchemes") ==
               [{"type": "oauth2", "scopes": [SCOPE]}], name + " OAuth scope")
-        schema = tool["inputSchema"]
+        schema = tool.get("inputSchema", {})
         inputs = set(schema.get("properties", {}))
         required = set(schema.get("required", []))
-        check(required == TOOLS[name] and required <= inputs, name + " required arguments")
+        check(required == expected[name] and required <= inputs, name + " required arguments")
+        if name in ROUND_ONE_READS:
+            check(inputs == ROUND_ONE_READS[name], name + " unexpected read arguments")
+            check(tool.get("description") and tool.get("outputSchema", {}).get("type") == "object",
+                  name + " missing description or output schema")
+            check_read_output(name, tool["outputSchema"])
         check(not inputs.intersection({"plan", "region", "preset", "branch", "subdirectory"}),
               name + " unexpected provisioning or branch arguments")
         if name in WRITES:
@@ -49,7 +99,7 @@ def check_server(payload):
         check(hints.get("idempotentHint") is (name != "deploy_from_repo"), name + " idempotentHint")
         check(not re.search(r'"(?:plan|plan_slug|price_monthly_cents|trial_claim_url)"\s*:',
                             json.dumps(tool["outputSchema"])), name + " contains billing fields")
-    print("PASS restricted tools/list, arguments, annotations and billing field checks")
+    print(f"PASS {len(tools)} restricted tools, arguments, OAuth scope, annotations and output checks")
 
 
 def check_package(root):
@@ -97,9 +147,14 @@ def check_package(root):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tools", type=Path, help="Sanitized tools/list response from the restricted server")
+    parser.add_argument("--round-one-baseline", type=Path,
+                        help="Check the four extra staged reads against the original six-tool response")
     args = parser.parse_args()
+    if args.round_one_baseline and not args.tools:
+        parser.error("--round-one-baseline requires --tools")
     check_package(ROOT)
     if args.tools:
-        check_server(json.loads(args.tools.read_text()))
+        check_server(json.loads(args.tools.read_text()),
+                     json.loads(args.round_one_baseline.read_text()) if args.round_one_baseline else None)
     else:
         print("Server checks skipped. Supply --tools to check the serialized definitions.")
