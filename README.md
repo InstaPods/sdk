@@ -100,15 +100,15 @@ The packages have independent manifests, skills and versions. Keep changes to on
 
 ### Check the OpenAI candidate
 
-Run `python3 scripts/check_openai_plugin.py` from the repository root. Pass `--tools path/to/tools-list.json` to compare the six expected tools with a sanitized MCP `tools/list` result from the restricted server. These checks cover the package contract. Test authentication, permissions and both deployment paths separately before release.
-
-For the staged read-only expansion, keep the six-tool capture and compare it with the new response. Use sanitized JSON results without tokens or customer data.
+Run `python3 scripts/check_openai_plugin.py` from the repository root to check the four skills, review cases, plugin identity and OAuth configuration. To check all ten expected tools, pass a sanitized MCP `tools/list` response. Keep live captures and credentials outside the repository.
 
 ```sh
-python3 scripts/check_openai_plugin.py --tools staged.json --round-one-baseline six-tools.json
+python3 scripts/check_openai_plugin.py --tools ten-tools.json
+python3 scripts/check_openai_plugin.py --tools ten-tools.json --round-one-baseline six-tools.json
+python3 -m unittest discover -s scripts
 ```
 
-This mode requires the original six definitions to match exactly and checks four more reads for domain status, backup history, file listings and environment variable names. It leaves the package checks and review cases at the six-tool baseline. Check the consent screen, server instructions and actual responses separately. Keep the uploaded package fixed during the comparison.
+The optional baseline checks that the original six definitions still match. The four additional reads cover recorded domain status, backup history, file names and environment variable names. They cannot create a backup, change a domain or retrieve file contents or variable values. Sign-in, permission changes and both deployment paths require separate end-to-end checks.
 
 Use the [OpenAI submission guide](https://developers.openai.com/plugins/deploy/submission#stage-an-mcp-update) for staging. The server key remains `instapods`. The OAuth block in `mcp.json` follows OpenAI's submission format. The generic Agent Plugins 1.0 MCP schema rejects this server extension. Keep the implementation and package in sync, and verify the uploaded configuration before switching the connection.
 

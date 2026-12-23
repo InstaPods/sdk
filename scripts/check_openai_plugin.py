@@ -9,7 +9,7 @@ HOST = "https://app.instapods.com"
 RESOURCE = HOST + "/api/mcp/openai"
 SCOPE = "mcp:existing_pods"
 # Required arguments. Optional filters on reads may vary between server versions.
-TOOLS = {
+ORIGINAL = {
     "list_pods": set(),
     "get_pod": {"name"},
     "get_logs": {"name"},
@@ -18,14 +18,14 @@ TOOLS = {
     "deploy_from_repo": {"name", "pod_id", "repo"},
 }
 WRITES = {"deploy_pod", "deploy_from_repo"}
-# Staged server experiment only. The uploaded package and its review cases
-# continue to target the six tools above until the scan has been evaluated.
+# All four additional reads take the pod name. Only list_files also takes a path.
 ROUND_ONE_READS = {
     "list_domains": {"name"},
     "list_backups": {"name"},
     "list_files": {"name", "path"},
     "list_env_names": {"name"},
 }
+TOOLS = {**ORIGINAL, **{name: {"name"} for name in ROUND_ONE_READS}}
 # Explicit response fields for the new reads. A change here needs review even
 # when the OAuth scope and the read-only annotation have stayed the same.
 LIST_FIELDS = {
@@ -68,21 +68,19 @@ def check_read_output(name, schema):
 
 def check_server(payload, baseline=None):
     tools = tool_map(payload)
-    expected = dict(TOOLS)
     if baseline is not None:
         original = tool_map(baseline)
-        check(original.keys() == TOOLS.keys(), "expected the original six-tool baseline")
+        check(original.keys() == ORIGINAL.keys(), "expected the original six-tool baseline")
         for name, tool in original.items():
             check(tools.get(name) == tool, name + " differs from baseline")
-        expected.update({name: {"name"} for name in ROUND_ONE_READS})
-    check(tools.keys() == expected.keys(), "unexpected or missing tools on restricted route")
+    check(tools.keys() == TOOLS.keys(), "unexpected or missing tools on restricted route")
     for name, tool in tools.items():
         check(tool.get("_meta", {}).get("securitySchemes") ==
               [{"type": "oauth2", "scopes": [SCOPE]}], name + " OAuth scope")
         schema = tool.get("inputSchema", {})
         inputs = set(schema.get("properties", {}))
         required = set(schema.get("required", []))
-        check(required == expected[name] and required <= inputs, name + " required arguments")
+        check(required == TOOLS[name] and required <= inputs, name + " required arguments")
         if name in ROUND_ONE_READS:
             check(inputs == ROUND_ONE_READS[name], name + " unexpected read arguments")
             check(tool.get("description") and tool.get("outputSchema", {}).get("type") == "object",
@@ -119,6 +117,8 @@ def check_package(root):
         }}},
     }, "unexpected resource, OAuth configuration or server fields")
     review = manifest["extensions"]["com.openai"]["review"]
+    check(review.get("commerce") is False and review.get("commerce_description"),
+          "recheck the billing declaration for the restricted server")
     cases = review["test_cases"]
     check(len(cases["positive"]) == 5 and len(cases["negative"]) == 3, "review case counts")
     covered = set()
@@ -131,12 +131,17 @@ def check_package(root):
     check(covered == TOOLS.keys(), "missing positive coverage")
     check(all(not c.get("tools_triggered") for c in cases["negative"]), "unexpected negative call")
     skills = {p.parent.name: p.read_text() for p in (root / "skills").glob("*/SKILL.md")}
-    check(set(skills) == {"deploy-app", "deploy-from-repo", "fix-my-site"}, "unexpected skills")
+    read_skills = {
+        "check-my-apps": {"list_pods", "get_pod", "list_domains", "list_backups"},
+        "fix-my-site": {"get_pod", "get_logs", "get_deployment", "list_files", "list_env_names"},
+    }
+    check(set(skills) == set(read_skills) | {"deploy-app", "deploy-from-repo"}, "unexpected skills")
     for name, text in skills.items():
         calls = set(re.findall(r"`([a-z]+_[a-z_]+)`", text)) - {"pod_id", "deployment_id"}
         check(calls <= TOOLS.keys(), name + " references unavailable tools")
-        if name == "fix-my-site":
-            check(not calls & WRITES, "diagnosis must be read-only")
+        if name in read_skills:
+            check(not calls & WRITES, name + " must be read-only")
+            check(read_skills[name] <= calls, name + " is missing a required read")
         else:
             expected = "deploy_pod" if name == "deploy-app" else "deploy_from_repo"
             check(calls & WRITES == {expected} and "get_pod" in calls and "`pod_id`" in text,
