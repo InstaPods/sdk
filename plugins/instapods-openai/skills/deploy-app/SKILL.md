@@ -5,7 +5,7 @@ description: Update an existing InstaPods website or app from supplied text file
 
 # Update an existing site from files
 
-If the user requires a new backup first, pause. This connection only lists backup history. Wait for confirmation that the backup was made in InstaPods before proceeding.
+If the user requires a new backup first, use back-up-app. Wait for a verified, completed backup of this pod. Reconfirm the deployment separately.
 
 1. Check the exact pod with `get_pod`. If the name is unclear, use `list_pods` to identify the user's intended target. Stop on a missing, inaccessible, incompatible or ambiguous target. Only a running code pod can accept files. Pass on any expiration warning before continuing. Keep the returned `pod_id` for this operation.
 2. Match the runtime, including its identifying file. Allow at most 50 files totaling 2 MiB. Each file requires a relative `path` and complete text `content`. Exclude environment files such as `.env`. Keep credentials and private settings out of the upload. Never request them in chat. Ask for missing project files instead of inventing replacements. For a static site, include the intended `index.html`.

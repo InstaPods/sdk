@@ -100,15 +100,17 @@ The packages have independent manifests, skills and versions. Keep changes to on
 
 ### Check the OpenAI candidate
 
-Run `python3 scripts/check_openai_plugin.py` from the repository root to check the four skills, review cases, plugin identity and OAuth configuration. To check all ten expected tools, pass a sanitized MCP `tools/list` response. Keep live captures and credentials outside the repository.
+Run `python3 scripts/check_openai_plugin.py` from the repository root to check the six skills, review cases, plugin identity and OAuth configuration. To check the thirteen tools, use a sanitized `tools/list` response. Keep credentials and server captures outside the repository.
 
 ```sh
-python3 scripts/check_openai_plugin.py --tools ten-tools.json
-python3 scripts/check_openai_plugin.py --tools ten-tools.json --round-one-baseline six-tools.json
+python3 scripts/check_openai_plugin.py --tools candidate.json
+python3 scripts/check_openai_plugin.py --tools candidate.json --previous-tools ten-tools.json
 python3 -m unittest discover -s scripts
 ```
 
-The optional baseline checks that the original six definitions still match. The four additional reads cover recorded domain status, backup history, file names and environment variable names. They cannot create a backup, change a domain or retrieve file contents or variable values. Sign-in, permission changes and both deployment paths require separate end-to-end checks.
+The optional comparison keeps the previous ten definitions stable apart from a correction to the backup history description. The new database check reports managed database types and recorded states. Restarting a running pod interrupts all its services. A manual backup can permanently replace older manual backups. Both actions require fresh confirmation and the original pod ID. Backup replacement needs separate agreement. Neither operation should be repeated automatically after a timeout.
+
+Verify all three additions against a deployed build, fresh consent and the staged server scan before using this package. Earlier grants must retain their prior permissions. This candidate cannot provision resources or change plans.
 
 Use the [OpenAI submission guide](https://developers.openai.com/plugins/deploy/submission#stage-an-mcp-update) for staging. The server key remains `instapods`. The OAuth block in `mcp.json` follows OpenAI's submission format. The generic Agent Plugins 1.0 MCP schema rejects this server extension. Keep the implementation and package in sync, and verify the uploaded configuration before switching the connection.
 

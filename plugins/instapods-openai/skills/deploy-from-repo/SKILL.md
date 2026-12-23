@@ -5,7 +5,7 @@ description: Redeploy an existing InstaPods app from its connected Git repositor
 
 # Redeploy the connected repository
 
-If the user requires a new backup first, pause. This connection only lists backup history. Wait for confirmation that the backup was made in InstaPods before proceeding.
+If the user requires a new backup first, use back-up-app. Wait for a verified, completed backup of this pod. Reconfirm the deployment separately.
 
 Check the exact target with `get_pod`. Read `get_deployment` for the current repository, configured branch and last known build. If the user only wants a status update, report that result without starting a build.
 
