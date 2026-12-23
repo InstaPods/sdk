@@ -43,7 +43,7 @@ def check_server(payload):
         check(hints["readOnlyHint"] is (name not in WRITES), name + " readOnlyHint")
         check(hints["destructiveHint"] is (name in WRITES), name + " destructiveHint")
         check(hints["openWorldHint"] is (name in WRITES), name + " openWorldHint")
-        check(isinstance(hints.get("idempotentHint"), bool), name + " idempotentHint")
+        check(hints.get("idempotentHint") is (name != "deploy_from_repo"), name + " idempotentHint")
         check(not re.search(r'"(?:plan|plan_slug|price_monthly_cents|trial_claim_url)"\s*:',
                             json.dumps(tool["outputSchema"])), name + " contains billing fields")
     print("PASS restricted tools/list, arguments, annotations and billing field checks")
