@@ -50,7 +50,7 @@ Call `deploy_from_repo` with the name and the repository, plus `branch` or `subd
 
 - A private repository needs GitHub connected to InstaPods. The error says where.
 - This route needs a card on the account from the start.
-- Tell the user the benefit: every later push to that branch updates the site by itself.
+- If the response says later pushes redeploy the site, tell the user: changes on GitHub then go live by themselves. If it does not say so, they can ask you to deploy again.
 
 ## 5. Check before you say it is live
 

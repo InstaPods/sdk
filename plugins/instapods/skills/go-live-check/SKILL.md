@@ -40,12 +40,12 @@ Offer to do the fixes in that order, and get a yes for each change. Use add-a-ba
 
 1. Confirm the user already owns it. InstaPods does not sell domains. Custom domains cost nothing extra on any plan.
 2. Ask if the domain is in use today. **If it has a live site or email, warn them:** the new records replace the old site, and email records must be left alone.
-3. Call `add_domain` with the name and domain. Ask which address they want people to use, with or without "www". Add both if they want both to work.
+3. Call `add_domain` with the name and domain. Ask if people should reach the site at the main address, a subdomain, or both, and add each one they want.
 4. Give the DNS records exactly as returned, one field per line, and say where they go at the provider named in the response.
 5. When they say it is done, call `check_domain`. Minutes is normal, and it can take up to two days. InstaPods keeps checking by itself, so they do not have to wait in the chat.
 6. Say it is live only when the status is active. Then update anything that uses the old address: sign-in providers, payment services, and links in the site.
 
-A temporary site cannot have a domain until the user keeps it.
+A temporary site cannot have a domain or a manual backup until the user keeps it.
 
 ## 3. On launch day
 

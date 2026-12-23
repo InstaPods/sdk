@@ -62,4 +62,4 @@ Only when that works:
 1. Connect their domain (the domain steps in go-live-check).
 2. Keep the old project until the domain has worked on the new site for a few days.
 
-Then: "Your app is live on your own server: [their link]. Keep building in Lovable if you like. Every change it sends to GitHub updates this site."
+Then: "Your app is live on your own server: [their link]. Keep building in Lovable if you like." Add that changes sent to GitHub update this site by themselves only if the deploy response said so.
