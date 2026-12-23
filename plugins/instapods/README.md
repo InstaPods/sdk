@@ -15,7 +15,10 @@ Plans start at **$3/month flat** (Launch plan: 1 CPU, 512 MB memory, 10 GB stora
 - "My site is slow. Move it to a bigger plan."
 - "Host my portfolio website."
 - "Set up n8n for me."
-- "Add my OpenAI key to my app."
+- "Deploy my GitHub repo."
+- "My form doesn't save anything. Fix that."
+- "Connect my own domain."
+- "Is my site ready to share?"
 - "Undo that last change."
 - "Move my Lovable app to my own server."
 
@@ -27,16 +30,14 @@ Plans start at **$3/month flat** (Launch plan: 1 CPU, 512 MB memory, 10 GB stora
 
 ## What's inside
 
-Eight skills that teach Claude the safe way to do each job:
+Six skills, one for each job people actually have:
 
-- **deploy-app**: puts your site or app online, checks the link really works, and hands it back in plain words.
-- **fix-my-site**: finds out why a site is down or erroring, fixes it, and confirms it is back.
-- **resize-pod**: explains plan options and prices in plain words, and only changes plan when you say yes.
-- **self-host-app**: sets up a ready-made open-source app such as n8n, Uptime Kuma or Vaultwarden.
-- **secure-api-keys**: puts your API keys on the server, where visitors can't see them, never in the web page.
-- **undo-changes**: takes a backup before risky changes and rolls your site back when something goes wrong.
-- **send-emails**: lets your app send sign-up, password-reset and contact-form email, from your own domain if you like.
-- **move-from-lovable**: moves an app from Lovable, Bolt, Replit, v0 or Base44 to your own server.
+- **deploy-app**: gets your site or app online, from files or a GitHub repository, and checks the link really works.
+- **add-a-backend**: makes a page save sign-ups and data, send email, and keep its keys where visitors can't see them.
+- **go-live-check**: checks your site before you share it, and connects your own domain.
+- **fix-my-site**: finds out why a site is down, slow or broken, then repairs it, undoes the change, or moves it to a plan that fits.
+- **self-host-app**: helps you choose, set up and lock down a ready-made app such as n8n, Uptime Kuma or Vaultwarden.
+- **move-from-lovable**: moves an app from Lovable, Bolt, Replit, v0 or Base44 to your own server without breaking the old one.
 
 ## What this plugin runs and connects to
 
