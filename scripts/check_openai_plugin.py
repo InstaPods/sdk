@@ -7,6 +7,7 @@ import re
 ROOT = Path(__file__).resolve().parents[1] / "plugins/instapods-openai"
 HOST = "https://app.instapods.com"
 RESOURCE = HOST + "/api/mcp/openai"
+SCOPE = "mcp:existing_pods"
 # Required arguments. Optional filters on reads may vary between server versions.
 TOOLS = {
     "list_pods": set(),
@@ -31,6 +32,8 @@ def check_server(payload):
           "unexpected or missing tools on restricted route")
     for tool in tools:
         name = tool["name"]
+        check(tool.get("_meta", {}).get("securitySchemes") ==
+              [{"type": "oauth2", "scopes": [SCOPE]}], name + " OAuth scope")
         schema = tool["inputSchema"]
         inputs = set(schema.get("properties", {}))
         required = set(schema.get("required", []))
@@ -58,7 +61,7 @@ def check_package(root):
         "type": "streamable-http",
         "url": RESOURCE,
         "extensions": {"com.openai": {"auth": {
-            "type": "oauth", "resource": RESOURCE, "baseScopes": ["mcp:existing_pods"],
+            "type": "oauth", "resource": RESOURCE, "baseScopes": [SCOPE],
             "authorizationUrl": HOST + "/oauth/authorize",
             "tokenUrl": HOST + "/api/oauth/token",
             "registrationUrl": HOST + "/api/oauth/register",
