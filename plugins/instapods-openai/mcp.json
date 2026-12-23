@@ -1,0 +1,26 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "instapods": {
+      "type": "streamable-http",
+      "url": "https://app.instapods.com/api/mcp/openai",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "authorizationUrl": "https://app.instapods.com/oauth/authorize",
+            "tokenUrl": "https://app.instapods.com/api/oauth/token",
+            "registrationUrl": "https://app.instapods.com/api/oauth/register",
+            "client": {
+              "mode": "dcr"
+            },
+            "baseScopes": [
+              "mcp:existing_pods"
+            ],
+            "resource": "https://app.instapods.com/api/mcp/openai"
+          }
+        }
+      }
+    }
+  }
+}

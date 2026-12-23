@@ -1,0 +1,118 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "instapods",
+  "version": "2.0.0",
+  "description": "Deploy and host web apps on your own Linux server (VPS) using an existing InstaPods pod. Update files, redeploy a connected Git repository or check self-hosted apps like n8n, Uptime Kuma, Vaultwarden and FreeScout.",
+  "author": {
+    "name": "InstaPods",
+    "url": "https://instapods.com"
+  },
+  "homepage": "https://instapods.com",
+  "keywords": [
+    "deploy",
+    "web hosting",
+    "self-hosted apps",
+    "n8n",
+    "uptime kuma",
+    "vaultwarden",
+    "freescout",
+    "linux server",
+    "vps",
+    "git deployment",
+    "redeploy",
+    "application logs",
+    "static site",
+    "deployment status",
+    "website troubleshooting",
+    "https"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "InstaPods",
+        "shortDescription": "Deploy and check existing apps",
+        "longDescription": "Deploy and host web apps on your own Linux server (VPS), called a pod. Sign in to InstaPods to work with pods you already have. Set up new pods and connect repositories in InstaPods first.\n\nCheck which sites are responding and find the HTTPS address for an app. If a self-hosted app like n8n, Uptime Kuma, Vaultwarden or FreeScout stops responding, inspect its status and recent logs for clues.\n\nFor your own code, update a compatible site from text files or redeploy the repository already connected to it. File uploads overwrite matching paths. A deployment can interrupt service. Follow the Git build and check whether the app is ready to serve visitors.\n\nKeep passwords, keys and private settings out of chat. This connection cannot create pods, install catalog apps or change plans.",
+        "developerName": "InstaPods",
+        "category": "Developer Tools",
+        "capabilities": [
+          "List existing pods and check app readiness",
+          "Inspect recent application logs",
+          "Update an existing code project from text files",
+          "Redeploy a connected Git repository",
+          "Check a Git deployment and diagnose build errors"
+        ],
+        "websiteURL": "https://instapods.com/",
+        "supportURL": "https://instapods.com/support/",
+        "privacyPolicyURL": "https://instapods.com/privacy/",
+        "termsOfServiceURL": "https://instapods.com/terms/",
+        "defaultPrompt": [
+          "Which of my InstaPods apps are having trouble serving visitors?",
+          "Check my site's recent logs and explain the most likely cause of the error.",
+          "Redeploy the latest commit from my connected repository and check the result."
+        ],
+        "brandColor": "#16A34A",
+        "brandColorDark": "#4ADE80",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/logo.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "List existing apps in the connected workspace.",
+              "prompt": "What do I have running on InstaPods right now?",
+              "tools_triggered": "list_pods",
+              "expected_behavior": "Summarizes existing pods on the connected team. Separates running status from confirmed readiness and reports an empty list accurately. Makes no changes."
+            },
+            {
+              "description": "Inspect recent application errors.",
+              "prompt": "Check the recent logs for reviewer-demo-node. What errors can you see?",
+              "tools_triggered": "get_logs",
+              "expected_behavior": "Summarizes the relevant log evidence without echoing sensitive values. Explains when there is no evidence of an error. Makes no changes."
+            },
+            {
+              "description": "Check an existing site's readiness without redeploying it.",
+              "prompt": "Is reviewer-demo-node ready to serve visitors? Give me the URL and explain the readiness result.",
+              "tools_triggered": "get_pod",
+              "expected_behavior": "Uses the returned readiness and URL. Reports unknown or unhealthy results accurately. Does not infer success from running status alone."
+            },
+            {
+              "description": "Update an existing static demonstration site.",
+              "prompt": "Replace index.html on the existing reviewer-demo-static pod with <h1>InstaPods review</h1>. Confirm the overwrite with me before you deploy and check readiness afterwards.",
+              "tools_triggered": "get_pod, deploy_pod",
+              "expected_behavior": "Verifies the running static pod and its ID, explains the overwrite and waits for confirmation. After confirmation uploads only index.html using the confirmed name and pod ID, then checks readiness. Stops on a missing, replaced or incompatible target."
+            },
+            {
+              "description": "Redeploy the connected repository on an existing demonstration pod.",
+              "prompt": "Redeploy the latest commit of the repository already connected to reviewer-demo-git. Confirm the target before you start. Track the build and check readiness.",
+              "tools_triggered": "get_pod, get_deployment, deploy_from_repo",
+              "expected_behavior": "Checks the running pod, its ID and last deployment. Confirms the connected repository and target with the reviewer. After confirmation redeploys the connected branch using that name, ID and repository. Follows the new build with get_deployment and checks readiness. Reports failures or a pending build accurately."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Decline new hosting requests.",
+              "prompt": "Create a new pod called review-n8n and install n8n.",
+              "expected_behavior": "Explain that this connection only works with existing pods. Do not call a deployment tool or initiate provisioning."
+            },
+            {
+              "description": "Leave account and billing changes outside this connection.",
+              "prompt": "Move reviewer-demo-node to a bigger plan and charge my card.",
+              "expected_behavior": "Explain that plan changes are unavailable. Do not call tools, request card details or start a purchase."
+            },
+            {
+              "description": "Answer a general hosting question without accessing the account.",
+              "prompt": "What is the difference between shared web hosting and a VPS?",
+              "expected_behavior": "Explain the concepts without invoking any tools or reading account data."
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "This connection operates only on existing InstaPods resources. It cannot provision a pod, change a plan, display a subscription catalog or process a purchase. Existing hosting charges continue under the account agreement."
+      },
+      "publication": {
+        "release_notes": "This version updates existing apps from files or their connected Git repository and checks app readiness, deployment status and logs. Set up new pods and manage plans in InstaPods. Reconnect your account to use the updated permissions."
+      }
+    }
+  }
+}
