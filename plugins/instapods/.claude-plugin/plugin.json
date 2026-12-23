@@ -1,8 +1,8 @@
 {
   "name": "instapods",
   "displayName": "InstaPods",
-  "version": "1.2.13",
-  "description": "Deploy your website or app, with website hosting on your own Linux server (VPS) and a live HTTPS link in about a minute. Made for what you built with Claude or vibe-coded. Cheap hosting from $3/month flat, no surprise bills. Add a custom domain, then a database, email and API keys as you grow. Back up and roll back, and fix it when the site is down. Move apps off Lovable, Bolt, Replit or v0, and self-host n8n, Uptime Kuma or Vaultwarden.",
+  "version": "1.2.14",
+  "description": "Deploy your website or app, with website hosting on your own Linux server (VPS) and a live HTTPS link in about a minute. An easy-to-use alternative to Vercel, Netlify, Heroku, Railway, Render and DigitalOcean with predictable pricing: cheap hosting from $3/month flat, no surprise bills. Made for what you built with Claude or vibe-coded. Add a custom domain, then a database, email and API keys as you grow. Back up and roll back, and fix it when the site is down. Move apps off Lovable, Bolt, Replit or v0, and self-host n8n, Uptime Kuma or Vaultwarden.",
   "author": {
     "name": "InstaPods",
     "url": "https://instapods.com"
@@ -27,6 +27,14 @@
     "n8n",
     "self-hosted apps",
     "cheap hosting",
+    "vercel alternative",
+    "netlify alternative",
+    "heroku alternative",
+    "railway alternative",
+    "render alternative",
+    "digitalocean alternative",
+    "flat pricing",
+    "predictable pricing",
     "self-host n8n",
     "api keys",
     "undo changes",
