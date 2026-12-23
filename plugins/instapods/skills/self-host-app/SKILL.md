@@ -1,37 +1,51 @@
 ---
 name: self-host-app
-description: Set up a ready-made open-source app on InstaPods, running on its own server with a live HTTPS link. Use when the user says "set up n8n", "self-host n8n", "set up Uptime Kuma", "self-host Bitwarden" or "Vaultwarden", "I want an uptime monitor", "I want my own password manager", "self-hosted alternative to Zapier / Notion / Calendly", "what's the self-hosted version of X", or names an open-source app they want running.
+description: Choose and set up a ready-made open-source app on InstaPods, running on its own server with a live HTTPS link. Use when the user says "set up n8n", "self-host n8n", "set up Uptime Kuma", "self-host Bitwarden" or "Vaultwarden", "self-host Nextcloud", "I want an uptime monitor", "I want my own password manager", "self-hosted alternative to Zapier / Notion / Calendly", "what's the self-hosted version of X", or names an open-source app they want running.
 ---
 
 # Set up a ready-made app
 
-The user usually is not a developer. They want a tool running, not a project. Talk in plain words, one short status line per action ("Finding the app...", "Starting your server...").
+The user wants a tool running, not a project. Talk in plain words, one short status line per action.
 
-## 1. Find the app
+## 1. Choose the right app
 
-Call `list_apps` with `query` set to what the user named (an app name, or the product it replaces, such as "Zapier" or "Bitwarden"). Each entry has the `slug`, what it `replaces`, its smallest plan (`min_plan`) and that plan's price (`min_plan_price_monthly_cents`).
+Call `list_apps` with `query` set to what the user named: an app, or the product it replaces, such as "Zapier".
 
-- One clear match: use it.
-- Several: offer the two or three best in one line each ("n8n: automations like Zapier, from $7/month").
-- None: say InstaPods has no ready-made version, and offer to deploy it from its source code instead (deploy-app skill) if the user has it.
+- **One clear match:** use it.
+- **Several:** recommend one and say why in a sentence, then name one alternative. Go by what they want to do and by price (`min_plan_price_monthly_cents`), not by the order of the list.
+- **None:** say so. If it is their own code or an open-source project on GitHub, offer deploy-app.
+
+If they are replacing a paid product, say what they give up as well as what they save: they look after their own data and users, and some features of the paid product may be missing.
 
 ## 2. Agree the price
 
-Say it plainly: "n8n runs on the Build plan, $7 a month, billed monthly to your InstaPods account. OK to set it up?" Quote the price from `list_apps`, never from memory; it may be more than $3. Wait for a clear yes. No payment happens in chat; cards are added on the Billing page of the InstaPods dashboard.
+"n8n runs on the Build plan, $7 a month, billed to your InstaPods account. OK to set it up?" Quote the price from `list_apps`. A card is needed on the account first, added on the Billing page of the InstaPods dashboard, never in chat. Wait for a clear yes.
 
 ## 3. Create it
 
-1. Call `list_pods` and pick a short lowercase name that is not taken (for example `n8n` or `my-n8n`). It becomes part of the link.
-2. Call `create_pod` with `name` and `app_type` set to the slug. Leave `preset` empty and leave `plan` unset, so the app gets its minimum plan.
-3. Tell the user: "Starting your n8n server. This usually takes under a minute."
+1. Call `list_pods` and pick a short free name. It becomes part of the link.
+2. Call `create_pod` with `name` and `app_type` set to the slug. Leave `preset` and `plan` empty, so the app gets the smallest plan it runs on.
+3. Call `get_pod` until `readiness` is healthy.
 
-## 4. Finish setup
+If the app lists `required_env_vars`, it is not finished yet. Explain each one in plain words and where to get it. The user adds the values in the pod's **Environment** tab in the InstaPods dashboard. Do not take them in chat.
 
-- If the app entry lists `required_env_vars`, it is not ready until they are set. Explain each one in plain words. The user can add them in the pod's Environment tab in the InstaPods dashboard, or give them to you and you set them with `set_env` (never repeat a value back).
-- Call `get_pod` and wait until `readiness` is healthy.
+## 4. Close the front door
 
-## 5. Hand it over
+A new app is on the public internet straight away. Do this before anything else:
 
-"Your n8n is live: [their link] Open it and create your admin account first, so nobody else can claim it." Most of these apps ask the first visitor to create the admin account, so say this every time.
+- **If the app opens on a "create your account" page**, the first visitor becomes the owner. Ask the user to open the link and create their account now, and wait until they say it is done.
+- **If it opens on a sign-in page**, the first account usually exists already. Its login is on the pod's page in the InstaPods dashboard. Ask them to change the password after signing in.
+- **If anyone can still sign up**, and it is meant to be private, help them turn sign-ups off.
 
-If something fails, read `get_logs` before reporting, and explain the problem in one plain sentence.
+## 5. Make it useful
+
+Do not stop at the link. Offer the one next step that makes this app worth having:
+
+- **Automation (n8n):** build a first workflow for the job they described.
+- **Uptime monitor:** add their own site as the first monitor, with an alert.
+- **Password manager:** bring in passwords from the old one, then turn sign-ups off.
+- **Anything that sends invitations or alerts:** turn on email with `enable_pod_email` (Build plan and up).
+
+Finish with: the link, the plan and price, that backups run by themselves, and that go-live-check can connect their own domain.
+
+If something fails, use the fix-my-site skill.
