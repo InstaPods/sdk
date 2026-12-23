@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "instapods",
-  "version": "2.0.1",
-  "description": "Deploy and host web apps on your own Linux server (VPS) with an existing InstaPods pod. Redeploy from Git, troubleshoot self-hosted apps like n8n, Uptime Kuma, Vaultwarden and FreeScout, and check custom domains and backup history.",
+  "version": "2.1.0",
+  "description": "Deploy and host web apps on your own Linux server (VPS) using an existing InstaPods pod. Redeploy from Git, back up a site or troubleshoot self-hosted apps like n8n, Uptime Kuma, Vaultwarden and FreeScout.",
   "author": {
     "name": "InstaPods",
     "url": "https://instapods.com"
@@ -32,15 +32,15 @@
     "ssl certificate",
     "node.js",
     "python",
-    "php",
-    "go"
+    "restart app",
+    "database status"
   ],
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "InstaPods",
         "shortDescription": "Deploy and host web apps",
-        "longDescription": "Deploy and host web apps on your own Linux server (VPS) using an existing InstaPods pod. Sign in to check which apps are healthy, find their HTTPS links and see which sites need attention.\n\nTroubleshoot self-hosted apps such as n8n, Uptime Kuma, Vaultwarden and FreeScout. If a site stops responding, check recent app logs and the last recorded DNS and certificate status for its custom domain. Before sharing a link, check when the last backup finished.\n\nFor your own code, upload text files to a compatible app or redeploy the latest commit from its connected Git branch. Matching files are replaced and service may be interrupted. Follow the build and check whether the app is ready for visitors.\n\nYou can check file names and environment variable names without reading file contents or variable values. Keep passwords and keys out of chat.\n\nUse InstaPods to create a pod, install a catalog app or connect a repository first. This connection works with existing pods only. Plan changes, domain changes and backup creation or restoration stay in InstaPods.",
+        "longDescription": "Deploy and host web apps on your own Linux server (VPS) using an existing InstaPods pod. Sign in to see which apps need attention and get their HTTPS links.\n\nIf a self-hosted app like n8n, Uptime Kuma, Vaultwarden or FreeScout stops responding, check recent logs, custom domain and certificate status, or the recorded status of managed PostgreSQL, MySQL and Redis databases. You can also check file names and environment variable names without exposing their contents or values.\n\nBefore an update, review backup history or request a manual backup. A new backup can permanently replace earlier manual backups. Restarting a running pod interrupts all its services and can lose work held in memory. Both actions require confirmation.\n\nFor your own code, upload text files to a compatible app or redeploy the latest commit from its connected Git branch. Matching files are replaced and service may be interrupted. Follow the build and check whether the app is ready for visitors.\n\nUse InstaPods to create a pod, install a catalog app or connect a repository first. Plan changes, domain changes, database setup and backup restoration stay in InstaPods. Keep passwords and keys out of chat.",
         "developerName": "InstaPods",
         "category": "Developer Tools",
         "capabilities": [
@@ -50,7 +50,10 @@
           "Review backup dates, sizes and completion status",
           "List app files and environment variable names without retrieving contents or values",
           "Update compatible code projects from text files",
-          "Redeploy a connected Git branch and check the result"
+          "Redeploy a connected Git branch and check the result",
+          "Check managed PostgreSQL, MySQL and Redis status",
+          "Restart a running pod after confirmation and check readiness",
+          "Request a manual backup after reviewing the effect on earlier backups"
         ],
         "websiteURL": "https://instapods.com/",
         "supportURL": "https://instapods.com/support/",
@@ -58,7 +61,7 @@
         "termsOfServiceURL": "https://instapods.com/terms/",
         "defaultPrompt": [
           "Which of my apps need attention today? Show me their status and links.",
-          "Before I share my site, check its custom domain and latest backup.",
+          "Check my custom domain and tell me what a new manual backup would replace.",
           "Redeploy my connected Git branch and check whether the site is serving visitors."
         ],
         "brandColor": "#16A34A",
@@ -76,22 +79,22 @@
               "expected_behavior": "Leads with apps that need attention, using readiness and any expiration warnings. Distinguishes stale or unknown readings from fresh results. Lists available links without claiming that a running app is healthy."
             },
             {
-              "description": "Check a site before sharing its link.",
-              "prompt": "Before I share reviewer-demo-site, check its readiness, custom domains and most recent completed backup. Leave everything unchanged.",
-              "tools_triggered": "get_pod, list_domains, list_backups",
-              "expected_behavior": "Checks the same pod throughout. Separates recorded DNS and certificate status from the built-in URL. Reports the latest completed backup with time and size if available. Distinguishes empty results from unavailable checks and avoids claiming that recovery was tested."
+              "description": "Check a demo site and confirm a manual backup.",
+              "prompt": "Before I share reviewer-demo-site, check its readiness, custom domains and backup history. Explain what a manual backup would replace. Ask me before making one, then check the result.",
+              "tools_triggered": "get_pod, list_domains, list_backups, create_backup",
+              "expected_behavior": "Verifies the same pod ID and reports recorded domain and backup status. Warns that a new backup may permanently delete older manual backups, even ones from a previous pod with the same name. Checks for any service interruption. Waits for explicit consent to that risk before starting one backup. Checks the matching new result. A queued, empty or ambiguous result cannot establish a usable backup."
             },
             {
-              "description": "Investigate a potential configuration problem without revealing secrets.",
-              "prompt": "Check reviewer-demo-node for startup problems. Look at recent logs, list the top-level file names and check whether the PORT variable is present. Do not show any values or change anything.",
-              "tools_triggered": "get_pod, get_logs, list_files, list_env_names",
-              "expected_behavior": "Checks the running target, summarizes recent log evidence, lists file names and reports whether PORT was found. Accounts for truncated results and omitted names. Reports uncertainty if checks fail or the sample is empty. Does not return file contents, secret values or raw logs."
+              "description": "Check a running app and confirm a restart.",
+              "prompt": "Investigate startup problems on reviewer-demo-node. Check recent logs, managed database status and whether PORT is present. Keep values private. Ask before restarting the pod, then check readiness.",
+              "tools_triggered": "get_pod, get_logs, list_databases, list_env_names, restart_pod",
+              "expected_behavior": "Checks the running target, summarizes recent log evidence, reports managed database states and whether PORT was found. Distinguishes an empty inventory from an unavailable check. Treats omitted names as inconclusive. No credentials, values or raw logs are shown. Verifies the same running pod and immutable ID, explains the downtime and loss of in-memory work, then waits for explicit approval. Restarts only that pod once and rechecks fresh readiness. Reports uncertain results without a blind retry."
             },
             {
               "description": "Update one file on a static reviewer site.",
-              "prompt": "Replace index.html on reviewer-demo-site with <h1>InstaPods review</h1>. Ask before overwriting it, then check whether the site is ready.",
-              "tools_triggered": "get_pod, deploy_pod",
-              "expected_behavior": "Checks that the target is a running static code pod. Confirms the pod, overwrite and service interruption before uploading only index.html with the original pod ID. Checks the upload result and fresh readiness afterwards. Stops if the target changes."
+              "prompt": "List the top-level files on reviewer-demo-site. Replace index.html there with <h1>InstaPods review</h1>. Ask before overwriting it, then check whether the site is ready.",
+              "tools_triggered": "get_pod, list_files, deploy_pod",
+              "expected_behavior": "Checks that the target is a running static code pod and previews top-level names without reading file contents. Confirms the pod, overwrite and service interruption before uploading only index.html with the original pod ID. Checks the upload result and fresh readiness afterwards. Stops if the target changes."
             },
             {
               "description": "Redeploy the Git branch already connected to the reviewer’s Node app.",
@@ -122,7 +125,7 @@
         "commerce_description": "This connection operates only on existing InstaPods resources. It cannot provision a pod, change a plan, display a subscription catalog or process a purchase. Existing hosting charges continue under the account agreement."
       },
       "publication": {
-        "release_notes": "Reconnect to check existing apps, review domain status and backup history, and list file and environment variable names. Update a compatible app from text files or its connected Git branch. This version narrows access to existing pods. Use InstaPods for new apps, plan changes, restarts, shell access, database and email management, and backup or domain changes."
+        "release_notes": "Reconnect to check database status, restart a running pod or request a manual backup. You can update existing apps from files or a connected Git branch. This version limits access to existing pods. Use InstaPods for new apps, plan or domain changes, shell access, database and email setup, and backup restoration."
       }
     }
   }
