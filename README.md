@@ -80,28 +80,41 @@ sdk/
 ├── .claude-plugin/
 │   └── marketplace.json                   # Claude Code marketplace (lists plugins/instapods)
 ├── plugins/
-│   └── instapods/                         # Agent Plugins 1.0 package (ChatGPT/Codex plugin v1.0.1)
-│       ├── .claude-plugin/plugin.json     # Claude Code manifest for the same plugin
-│       ├── plugin.json
-│       ├── mcp.json
-│       ├── skills/deploy-app/SKILL.md
-│       └── assets/
+│   ├── instapods/                         # Claude plugin
+│   ├── instapods-agent-plugins/           # Portable package
+│   └── instapods-openai/                  # Existing-pod pilot for OpenAI review
+├── scripts/check_openai_plugin.py         # Offline pilot checks
 ├── mcp/
 │   └── README.md                          # MCP server setup guide
 └── cli/
     └── README.md                          # CLI quick reference
 ```
 
-## Agent Plugin
+## Agent plugins
 
-`plugins/instapods/` is the InstaPods plugin in the [Agent Plugins 1.0](https://agent-plugins.org) format:
-`plugin.json`, an `mcp.json` that connects the remote MCP server (`https://app.instapods.com/api/mcp`, OAuth),
-the `deploy-app` skill, and icons. It is the same package (v1.0.1) that is live in the
-[ChatGPT / Codex Plugins Directory](https://chatgpt.com/plugins/plugin_asdk_app_6ac0d2929ab481919f0f3c64bc4b0ecc).
-OpenAI-specific listing fields live under `extensions.com.openai`; other clients ignore that namespace.
+The packages have independent manifests, skills and versions. Keep changes to one client's permissions in its own package.
 
-The same folder is also a Claude Code plugin: `.claude-plugin/plugin.json` declares the remote MCP server inline
-(Claude Code does not read `mcp.json`), and Claude picks up `skills/deploy-app` from the standard layout. Install it with:
+- `plugins/instapods-agent-plugins/` connects to the general InstaPods MCP server.
+- `plugins/instapods-openai/` is a review candidate for the existing [InstaPods directory listing](https://chatgpt.com/plugins/plugin_asdk_app_6ac0d2929ab481919f0f3c64bc4b0ecc). Its OAuth resource and tools are restricted to existing pods. The package cannot provision pods or change plans. A checkout of this folder does not establish which version is live.
+- `plugins/instapods/` contains the Claude plugin and its own MCP configuration.
+
+### Check the OpenAI candidate
+
+Run `python3 scripts/check_openai_plugin.py` from the repository root to check the six skills, review cases, plugin identity and OAuth configuration. To check the thirteen tools, use a sanitized `tools/list` response. Keep credentials and server captures outside the repository.
+
+```sh
+python3 scripts/check_openai_plugin.py --tools candidate.json
+python3 scripts/check_openai_plugin.py --tools candidate.json --previous-tools ten-tools.json
+python3 -m unittest discover -s scripts
+```
+
+The optional comparison keeps the previous ten definitions stable apart from a correction to the backup history description. The new database check reports managed database types and recorded states. Restarting a running pod interrupts all its services. A manual backup can permanently replace older manual backups. Both actions require fresh confirmation and the original pod ID. Backup replacement needs separate agreement. Neither operation should be repeated automatically after a timeout.
+
+Verify all three additions against a deployed build, fresh consent and the staged server scan before using this package. Earlier grants must retain their prior permissions. This candidate cannot provision resources or change plans.
+
+Use the [OpenAI submission guide](https://developers.openai.com/plugins/deploy/submission#stage-an-mcp-update) for staging. The server key remains `instapods`. The OAuth block in `mcp.json` follows OpenAI's submission format. The generic Agent Plugins 1.0 MCP schema rejects this server extension. Keep the implementation and package in sync, and verify the uploaded configuration before switching the connection.
+
+### Install the Claude plugin
 
 ```
 /plugin install instapods --marketplace InstaPods/sdk
@@ -114,8 +127,7 @@ or, on older Claude Code versions:
 /plugin install instapods@instapods
 ```
 
-To change the plugin, edit the files here and bump `version` in **both** `plugin.json` and
-`.claude-plugin/plugin.json`. Re-upload the package as a ZIP in the OpenAI portal, and check it with
+For a Claude release, bump `plugins/instapods/.claude-plugin/plugin.json` and run
 `claude plugin validate --strict ./plugins/instapods` and `claude plugin validate --strict .`.
 
 ## MCP Registry
