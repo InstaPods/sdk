@@ -1,8 +1,8 @@
 {
   "name": "instapods",
   "displayName": "InstaPods",
-  "version": "1.2.12",
-  "description": "Deploy and host the website or app you built with Claude or vibe-coded, on your own Linux server (VPS) with a live HTTPS link in about a minute. Cheap hosting from $3/month flat, no surprise bills. Add a custom domain, then a database, email and API keys as you grow. Back up and roll back, and fix it when the site is down. Move apps off Lovable, Bolt, Replit or v0, and self-host n8n, Uptime Kuma or Vaultwarden.",
+  "version": "1.2.13",
+  "description": "Deploy your website or app, with website hosting on your own Linux server (VPS) and a live HTTPS link in about a minute. Made for what you built with Claude or vibe-coded. Cheap hosting from $3/month flat, no surprise bills. Add a custom domain, then a database, email and API keys as you grow. Back up and roll back, and fix it when the site is down. Move apps off Lovable, Bolt, Replit or v0, and self-host n8n, Uptime Kuma or Vaultwarden.",
   "author": {
     "name": "InstaPods",
     "url": "https://instapods.com"
@@ -16,6 +16,7 @@
     "publish website",
     "deploy",
     "web hosting",
+    "website hosting",
     "live link",
     "website down",
     "502 error",
