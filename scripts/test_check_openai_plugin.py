@@ -150,3 +150,22 @@ class CandidateTests(unittest.TestCase):
         fields["type"]["enum"] = ["postgresql", "mysql", "redis", "unsupported"]
         with self.assertRaisesRegex(SystemExit, "unexpected database engines"):
             checker.check_setup_schema("add_database", {"properties": fields}, {})
+
+    def test_review_workflows_use_matching_fixtures(self):
+        data = json.loads(self.manifest.read_text())
+        cases = data["extensions"]["com.openai"]["review"]["test_cases"]["positive"]
+        # The older Node demo is ineligible for managed database installation.
+        fixtures = {
+            "deploy_from_repo": "review-demo-1",
+            "add_database": "review-demo-1",
+            "restart_pod": "review-demo-1",
+            "deploy_pod": "reviewer-demo-site",
+            "create_backup": "reviewer-demo-site",
+            "add_domain": "reviewer-demo-site",
+        }
+        for tool, pod in fixtures.items():
+            case, = [c for c in cases if tool in c["tools_triggered"].split(", ")]
+            with self.subTest(tool=tool):
+                self.assertIn(pod, case["prompt"])
+                self.assertNotIn("reviewer-demo-node", case["prompt"])
+        self.assertNotIn("startup errors", str(cases).lower())

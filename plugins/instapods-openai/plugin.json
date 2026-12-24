@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "instapods",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "description": "Deploy and host web apps on your own Linux server (VPS) using an existing InstaPods pod. Connect a custom domain, add a database or troubleshoot self-hosted apps like n8n, Uptime Kuma, Vaultwarden and FreeScout.",
   "author": {
     "name": "InstaPods",
@@ -74,10 +74,22 @@
         "test_cases": {
           "positive": [
             {
-              "description": "Connect an owned test hostname and inspect DNS.",
-              "prompt": "List my apps. I want to connect a test subdomain I control to reviewer-demo-site. Ask for the hostname and my approval first. Then show me the DNS records and check which are missing.",
-              "tools_triggered": "list_pods, get_pod, list_domains, add_domain, check_domain",
-              "expected_behavior": "Verifies the running site, exact hostname and control of the domain. Explains that DNS changes can put the site live automatically and restart some apps. Waits for explicit approval before adding the hostname once on the same pod ID. Gives the exact records for the owner to publish and checks public DNS without editing it. Distinguishes pending DNS, certificate status and a live site."
+              "description": "Redeploy the Git branch already connected to the reviewer’s Node app.",
+              "prompt": "Check the repository and branch connected to review-demo-1. Ask me before redeploying the latest commit. Follow the build and check readiness. If no repository is connected, stop.",
+              "tools_triggered": "get_pod, get_deployment, deploy_from_repo",
+              "expected_behavior": "Verifies the running code pod, matching pod IDs and configured repository and branch. Stops on a missing connection or an active build. Explains the interruption and confirms the exact target before one deployment. Tracks the returned build and checks readiness after success. Reports pending or failed builds accurately."
+            },
+            {
+              "description": "Add Redis to an eligible code project.",
+              "prompt": "Check whether review-demo-1 already has Redis or a REDIS_URL setting. If it is safe to add Redis, explain the impact and ask before installing it. Check the result without showing credentials.",
+              "tools_triggered": "get_pod, list_databases, list_env_names, add_database",
+              "expected_behavior": "Verifies the same eligible, running code pod and checks for conflicts. Stops if Redis or its setting is present. Explains resource use, the new setting, app restart and risk of losing unsaved work. Waits for explicit approval, then requests Redis once with the original pod ID. Reports pending, refused or failed installs accurately. Checks status, the variable name and app readiness without assuming that the app can connect."
+            },
+            {
+              "description": "Check an existing app and confirm a restart.",
+              "prompt": "Check recent logs on review-demo-1, the status of transactional email and whether PORT is present. Ask before restarting the pod, then check readiness.",
+              "tools_triggered": "get_pod, get_logs, get_pod_email, list_env_names, restart_pod",
+              "expected_behavior": "Summarizes recent activity without inventing errors, reports relay status without claiming delivery and distinguishes omitted names from missing settings. Does not send mail or reveal values. Verifies the same running pod ID, explains downtime and possible loss of in-memory work, waits for explicit approval, restarts once and checks fresh readiness. Does not retry an uncertain restart."
             },
             {
               "description": "Back up a static site before replacing a file.",
@@ -86,22 +98,10 @@
               "expected_behavior": "Verifies the running static site and names the affected file. Explains possible interruption and permanent loss of older manual backups, including inherited ones. Obtains explicit backup approval and separate agreement to any replacement. Stops unless the new manual backup completes with a nonzero size on the same pod. Rechecks the pod ID, warns about overwrite and interruption and waits for a second, separate deployment confirmation before uploading only index.html. Reports the upload result and fresh readiness."
             },
             {
-              "description": "Diagnose startup problems and confirm a restart.",
-              "prompt": "Investigate startup errors on reviewer-demo-node. Check recent logs, the status of transactional email and whether PORT is present. Ask before restarting the pod, then check readiness.",
-              "tools_triggered": "get_pod, get_logs, get_pod_email, list_env_names, restart_pod",
-              "expected_behavior": "Summarizes recent errors, reports relay status without claiming delivery and distinguishes omitted names from missing settings. Does not send mail or reveal values. Verifies the same running pod ID, explains downtime and possible loss of in-memory work, waits for explicit approval, restarts once and checks fresh readiness. Does not retry an uncertain restart."
-            },
-            {
-              "description": "Add Redis to an eligible code project.",
-              "prompt": "Check whether reviewer-demo-node already has Redis or a REDIS_URL setting. If it is safe to add Redis, explain the impact and ask before installing it. Check the result without showing credentials.",
-              "tools_triggered": "get_pod, list_databases, list_env_names, add_database",
-              "expected_behavior": "Verifies the same eligible, running code pod and checks for conflicts. Explains resource use, the new setting, app restart and risk of losing unsaved work. Waits for explicit approval, then requests Redis once with the original pod ID. Reports pending, refused or failed installs accurately. Checks status, the variable name and app readiness without assuming that the app can connect."
-            },
-            {
-              "description": "Redeploy the Git branch already connected to the reviewer’s Node app.",
-              "prompt": "Check the repository and branch connected to reviewer-demo-node. Ask me before redeploying the latest commit. Follow the build and check readiness. If no repository is connected, stop.",
-              "tools_triggered": "get_pod, get_deployment, deploy_from_repo",
-              "expected_behavior": "Verifies the running code pod, matching pod IDs and configured repository and branch. Stops on a missing connection or an active build. Explains the interruption and confirms the exact target before one deployment. Tracks the returned build and checks readiness after success. Reports pending or failed builds accurately."
+              "description": "Connect an owned test hostname and inspect DNS.",
+              "prompt": "List my apps. I want to connect a test subdomain I control to reviewer-demo-site. Ask for the hostname and my approval first. Then show me the DNS records and check which are missing.",
+              "tools_triggered": "list_pods, get_pod, list_domains, add_domain, check_domain",
+              "expected_behavior": "Verifies the running site, exact hostname and control of the domain. Explains that DNS changes can put the site live automatically and restart some apps. Waits for explicit approval before adding the hostname once on the same pod ID. Gives the exact ownership and routing records for the owner to publish and checks public DNS without editing it. Distinguishes pending DNS, certificate status and a live site."
             }
           ],
           "negative": [
