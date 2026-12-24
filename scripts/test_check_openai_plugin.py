@@ -30,7 +30,7 @@ class CandidateTests(unittest.TestCase):
             checker.check_package(self.root)
 
     def test_read_only_skills(self):
-        for skill in ["check-my-apps", "fix-my-site"]:
+        for skill in ["check-my-apps", "fix-my-site", "find-app"]:
             file = self.root / "skills" / skill / "SKILL.md"
             original = file.read_text()
             with self.subTest(skill=skill), self.assertRaisesRegex(SystemExit, "must be read-only"):
@@ -104,6 +104,24 @@ class CandidateTests(unittest.TestCase):
             with self.subTest(calls=calls), self.assertRaisesRegex(SystemExit, reason):
                 checker.check_package(self.root)
 
+    def test_upload_requires_repository_check(self):
+        path = self.root / "skills" / "deploy-app" / "SKILL.md"
+        path.write_text(path.read_text().replace("`get_deployment`", "a status check"))
+        with self.assertRaisesRegex(SystemExit, "check the deployment source"):
+            checker.check_package(self.root)
+
+    def test_check_deployment_source_before_backup(self):
+        data = json.loads(self.manifest.read_text())
+        cases = data["extensions"]["com.openai"]["review"]["test_cases"]["positive"]
+        case = next(c for c in cases if "deploy_pod" in c["tools_triggered"])
+        calls = case["tools_triggered"].split(", ")
+        calls.remove("get_deployment")
+        for wrong in (calls, calls + ["get_deployment"]):
+            case["tools_triggered"] = ", ".join(wrong)
+            self.manifest.write_text(json.dumps(data))
+            with self.subTest(calls=wrong), self.assertRaisesRegex(SystemExit, "Back up a static site"):
+                checker.check_package(self.root)
+
     def test_separate_backup_and_deploy(self):
         data = json.loads(self.manifest.read_text())
         cases = data["extensions"]["com.openai"]["review"]["test_cases"]["positive"]
@@ -169,3 +187,29 @@ class CandidateTests(unittest.TestCase):
                 self.assertIn(pod, case["prompt"])
                 self.assertNotIn("reviewer-demo-node", case["prompt"])
         self.assertNotIn("startup errors", str(cases).lower())
+
+    def test_feedback_counts_only(self):
+        fields = {k: {"type": "string"} for k in ("name", "pod_id")}
+        schema = {"properties": fields, "additionalProperties": False}
+        counts = {s: {"type": "integer"} for s in ("new", "read", "resolved")}
+        props = {"pod": {"type": "string"}, "pod_id": {"type": "string"}, "total": {"type": "integer"},
+                 "counts": {"type": "object", "properties": counts, "required": list(counts)}}
+        out = {"type": "object", "properties": props, "required": list(props)}
+        checker.check_discovery_schema("list_feedback", schema, out)
+        for extra in ("comment", "email", "share_url"):
+            changed = copy.deepcopy(out)
+            changed["properties"]["counts"]["properties"][extra] = {"type": "string"}
+            with self.subTest(extra=extra), self.assertRaisesRegex(SystemExit, "unexpected response"):
+                checker.check_discovery_schema("list_feedback", schema, changed)
+        del fields["pod_id"]
+        with self.assertRaisesRegex(SystemExit, "unexpected arguments"):
+            checker.check_discovery_schema("list_feedback", schema, out)
+
+    def test_catalog_filters(self):
+        schema = {"properties": {"query": {"type": "string", "maxLength": 500}},
+                  "additionalProperties": False}
+        with self.assertRaisesRegex(SystemExit, "query limit"):
+            checker.check_discovery_schema("list_apps", schema, {})
+        schema["properties"]["price"] = {"type": "string"}
+        with self.assertRaisesRegex(SystemExit, "unexpected arguments"):
+            checker.check_discovery_schema("list_apps", schema, {})

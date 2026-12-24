@@ -1,6 +1,6 @@
 ---
 name: check-my-apps
-description: Check which existing InstaPods apps are healthy, find a site’s HTTPS link, or review recorded custom domain, certificate and backup status before sharing a site. Use for routine checks such as "What needs attention today?" or "When was my last backup?"
+description: Check which existing InstaPods apps are healthy, find a site’s HTTPS link, or review recorded custom domain, certificate and backup status before sharing a site, or count new, read and resolved preview comments. Use for routine checks such as "What needs attention today?" or "When was my last backup?"
 ---
 
 # Check existing apps
@@ -17,3 +17,7 @@ For a launch check, inspect the selected pod, its domains and its backup history
 - `list_backups` shows recent backup metadata. Compare backup timestamps with the current pod’s creation time. A record from an earlier pod of the same name cannot establish that this app is backed up. Report any warnings. Flag a zero-byte backup as empty. Identify the newest completed backup for this pod by time and size, separate from any pending or failed attempts. The list may be incomplete if the total exceeds the returned count. A backup record alone cannot prove recovery will work.
 
 Summarize what is ready, what is uncertain and the most useful next check. Avoid claims about checkout, forms, security or recoverability. For a failed or unauthorized read, explain the gap. If the connection asks for renewed access, suggest reconnecting. Never represent missing access as an empty result. This check makes no changes. A new manual backup requires a separate request. Use back-up-app to review replacement risks first.
+
+## Preview feedback
+
+When the user asks for preview feedback counts, verify the exact site with `get_pod`. Call `list_feedback` with that name and the original `pod_id`. Stop if the identity changes. Summarize the new, read and resolved counts and the total. This check cannot read comment text, identify visitors, retrieve sharing links or mark feedback as read. Zero comments do not establish whether the feedback box is enabled. A failed check is never a zero count.
