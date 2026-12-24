@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "instapods",
-  "version": "2.3.0",
+  "version": "2.3.1",
   "description": "Deploy and host web apps on your own Linux server (VPS) with an existing InstaPods pod. Find self-hosted apps like n8n, Uptime Kuma, Vaultwarden and FreeScout. Check logs, connect a custom domain or update a site from Git.",
   "author": {
     "name": "InstaPods",
@@ -96,9 +96,9 @@
             },
             {
               "description": "Back up a static site before replacing a file.",
-              "prompt": "Check preview feedback counts, top-level files and backups on reviewer-demo-site. Ask before making a manual backup. Only after it succeeds, ask separately before replacing index.html with <h1>InstaPods review</h1>. Check site readiness.",
-              "tools_triggered": "get_pod, list_feedback, list_files, list_backups, create_backup, deploy_pod",
-              "expected_behavior": "Reports counts for the same pod ID without retrieving comments or sharing links. Verifies the running static site and names the affected file. Explains possible interruption and permanent loss of older manual backups, including inherited ones. Obtains explicit backup approval and separate agreement to any replacement. Stops unless the new manual backup completes with a nonzero size on the same pod. Rechecks the pod ID, warns about overwrite and interruption and waits for a second, separate deployment confirmation before uploading only index.html. Reports the upload result and fresh readiness."
+              "prompt": "Check preview feedback counts, top-level files, Git deployment status and backups on reviewer-demo-site. Ask before making a manual backup. Only after it succeeds, ask separately before replacing index.html with <h1>InstaPods review</h1>. Tell me whether the change is visible.",
+              "tools_triggered": "get_pod, list_feedback, list_files, get_deployment, list_backups, create_backup, deploy_pod",
+              "expected_behavior": "Reports counts for the same pod ID without retrieving comments or sharing links. Verifies the running static site and checks its Git deployment status. Stops on an active build, changed target or uncertain upload destination. Explains possible interruption and permanent loss of older manual backups, including inherited ones. Obtains explicit backup approval and separate agreement to any replacement. Stops unless the new manual backup completes with a nonzero size on the same pod. Rechecks the pod ID, warns about overwrite and interruption and waits for a second, separate deployment confirmation before uploading only index.html. Reports upload and fresh readiness separately. Does not claim the edit is visible without checking the served content. If unavailable, says the edit is unverified and gives the site URL."
             },
             {
               "description": "Connect an owned test hostname and inspect DNS.",

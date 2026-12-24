@@ -263,7 +263,8 @@ def check_package(root):
         if len(writes) > 1:
             # A manual backup may precede a file update only with two decisions.
             check(writes == {"create_backup", "deploy_pod"}
-                  and "list_backups" in names
+                  and {"get_deployment", "list_backups"} <= names
+                  and calls.index("get_deployment") < calls.index("create_backup")
                   and calls.index("list_backups") < calls.index("create_backup") < calls.index("deploy_pod")
                   and "separately" in case["prompt"] and "nonzero" in case["expected_behavior"],
                   case["description"])
@@ -302,6 +303,8 @@ def check_package(root):
                   name + " must use the intended write and bind the target")
             if expected in OPERATIONS or expected in ADDITIONS:
                 check("`confirmed`" in text, "missing explicit action confirmation")
+            if name == "deploy-app":
+                check("get_deployment" in calls, "check the deployment source before a file upload")
             if name == "connect-domain":
                 check({"list_domains", "check_domain"} <= calls, "missing domain checks")
             if name == "add-database":

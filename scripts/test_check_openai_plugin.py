@@ -104,6 +104,24 @@ class CandidateTests(unittest.TestCase):
             with self.subTest(calls=calls), self.assertRaisesRegex(SystemExit, reason):
                 checker.check_package(self.root)
 
+    def test_upload_requires_repository_check(self):
+        path = self.root / "skills" / "deploy-app" / "SKILL.md"
+        path.write_text(path.read_text().replace("`get_deployment`", "a status check"))
+        with self.assertRaisesRegex(SystemExit, "check the deployment source"):
+            checker.check_package(self.root)
+
+    def test_check_deployment_source_before_backup(self):
+        data = json.loads(self.manifest.read_text())
+        cases = data["extensions"]["com.openai"]["review"]["test_cases"]["positive"]
+        case = next(c for c in cases if "deploy_pod" in c["tools_triggered"])
+        calls = case["tools_triggered"].split(", ")
+        calls.remove("get_deployment")
+        for wrong in (calls, calls + ["get_deployment"]):
+            case["tools_triggered"] = ", ".join(wrong)
+            self.manifest.write_text(json.dumps(data))
+            with self.subTest(calls=wrong), self.assertRaisesRegex(SystemExit, "Back up a static site"):
+                checker.check_package(self.root)
+
     def test_separate_backup_and_deploy(self):
         data = json.loads(self.manifest.read_text())
         cases = data["extensions"]["com.openai"]["review"]["test_cases"]["positive"]

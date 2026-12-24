@@ -9,7 +9,7 @@ Start with the user's question. A request for information never authorizes deplo
 
 ## Find an app
 
-Call `list_apps` with a short name or purpose, such as FreeScout, help desk or uptime. Use at most 100 characters. Leave the query out only for a full catalog request. Each word narrows the results. For an empty response, try one relevant word before concluding that no match was found. Distinguish related category suggestions from an exact match.
+Call `list_apps` with a short name or purpose, such as FreeScout, help desk or uptime. Use at most 100 characters. Leave the query out only for a full catalog request. For a named app, search its name alone. A phrase like “Vaultwarden hosting” can miss the app. For website monitoring, try “uptime”. For an empty response, try one relevant word before concluding that no match was found. Distinguish related category suggestions from an exact match.
 
 Answer with the most relevant names and what they do. Describe functional fit without promising equivalent features. A catalog result does not mean the app is installed or can be installed here. For the user's existing sites, use `list_pods` only if they ask. If they want a new site, explain that initial setup happens in InstaPods.
 
