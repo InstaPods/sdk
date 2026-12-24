@@ -24,18 +24,27 @@ ROUND_ONE_READS = {
     "list_files": {"name", "path"},
     "list_env_names": {"name"},
 }
-PREVIOUS = {**ORIGINAL, **{name: {"name"} for name in ROUND_ONE_READS}}
+FIRST_TEN = {**ORIGINAL, **{name: {"name"} for name in ROUND_ONE_READS}}
 OPERATIONS = {
     "list_databases": {"name"},
     "restart_pod": {"name", "pod_id", "confirmed"},
     "create_backup": {"name", "pod_id", "confirmed"},
 }
-TOOLS = {**PREVIOUS, **OPERATIONS}
+PREVIOUS = {**FIRST_TEN, **OPERATIONS}
+ADDITIONS = {
+    "get_pod_email": {"name"},
+    "check_domain": {"name", "domain"},
+    "add_domain": {"name", "pod_id", "domain", "confirmed"},
+    "add_database": {"name", "pod_id", "type", "confirmed"},
+}
+TOOLS = {**PREVIOUS, **ADDITIONS}
 WRITE_SKILLS = {
     "deploy-app": "deploy_pod",
     "deploy-from-repo": "deploy_from_repo",
     "back-up-app": "create_backup",
     "restart-pod": "restart_pod",
+    "add-database": "add_database",
+    "connect-domain": "add_domain",
 }
 WRITES = set(WRITE_SKILLS.values())
 
@@ -93,19 +102,52 @@ def check_action_schema(name, schema, response):
     check(set(response.get("properties", {})) == expected, name + " unexpected output fields")
 
 
+def check_setup_schema(name, schema, response):
+    fields = schema.get("properties", {})
+    check(set(fields) == ADDITIONS[name], name + " unexpected arguments")
+    for key, field in fields.items():
+        expected = "boolean" if key == "confirmed" else "string"
+        check(field.get("type") == expected and "default" not in field, name + " unexpected " + key)
+    if name == "add_database":
+        check(set(fields["type"].get("enum", [])) == {"postgresql", "mysql", "redis"},
+              "unexpected database engines")
+
+    def shape(obj, strings, extra=None, optional=()):
+        props = obj.get("properties", {})
+        types = dict.fromkeys(strings.split(), "string")
+        types.update(extra or {})
+        check(obj.get("type") == "object"
+              and {k: v.get("type") for k, v in props.items()} == types
+              and set(obj.get("required", ())) == types.keys() - set(optional),
+              name + " unexpected output fields or types")
+        return props
+
+    if name == "get_pod_email":
+        shape(response, "pod pod_id status detail")
+    elif name == "add_database":
+        shape(response, "pod pod_id status type env_name message")
+    else:
+        if name == "add_domain":
+            out = shape(response, "pod pod_id domain status message", {"dns": "object"})
+        else:
+            out = shape(response, "pod pod_id domain status ssl_status detail ownership_record routing_record",
+                        {"live": "boolean", "automatic_checks": "boolean", "dns_checked": "boolean",
+                         "dns": "object"}, optional={"dns"})
+        dns = shape(out["dns"], "zone dns_provider",
+                    {"records": "array", "notes": "array", "alternative": "object"},
+                    optional={"dns_provider", "alternative"})
+        shape(dns["records"].get("items", {}), "purpose type name value")
+        shape(dns["alternative"], "purpose type name value")
+        check(dns["notes"].get("items", {}).get("type") == "string", "unexpected DNS notes")
+
+
 def check_server(payload, baseline=None):
     tools = tool_map(payload)
     if baseline is not None:
         original = tool_map(baseline)
-        check(original.keys() == PREVIOUS.keys(), "expected the previous ten-tool baseline")
+        check(original.keys() == PREVIOUS.keys(), "expected the previous thirteen-tool baseline")
         for name, tool in original.items():
-            current = tools.get(name)
-            if name == "list_backups" and current:
-                # The old description incorrectly excluded earlier pods with the same name.
-                check(current.get("description") and "before this pod was created are not listed" not in current["description"],
-                      "list_backups must account for inherited history")
-                current = {**current, "description": tool["description"]}
-            check(current == tool, name + " differs from baseline")
+            check(tools.get(name) == tool, name + " differs from baseline")
     check(tools.keys() == TOOLS.keys(), "unexpected or missing tools on restricted route")
     for name, tool in tools.items():
         check(tool.get("_meta", {}).get("securitySchemes") ==
@@ -114,6 +156,9 @@ def check_server(payload, baseline=None):
         inputs = set(schema.get("properties", {}))
         required = set(schema.get("required", []))
         check(required == TOOLS[name] and required <= inputs, name + " required arguments")
+        if name == "list_backups":
+            check(tool.get("description") and "before this pod was created are not listed" not in tool["description"],
+                  "list_backups must account for inherited history")
         if name in ROUND_ONE_READS:
             check(inputs == ROUND_ONE_READS[name], name + " unexpected read arguments")
             check(tool.get("description") and tool.get("outputSchema", {}).get("type") == "object",
@@ -124,6 +169,8 @@ def check_server(payload, baseline=None):
         if name in WRITES or name in OPERATIONS:
             optional = {"replace_manual_backups"} if name == "create_backup" else set()
             check(inputs == required | optional, name + " unexpected arguments")
+        if name in ADDITIONS:
+            check_setup_schema(name, schema, tool.get("outputSchema", {}))
         if name == "list_databases":
             check_read_output(name, tool.get("outputSchema", {}))
         if name in ("create_backup", "restart_pod"):
@@ -131,7 +178,7 @@ def check_server(payload, baseline=None):
         hints = tool["annotations"]
         check(hints["readOnlyHint"] is (name not in WRITES), name + " readOnlyHint")
         check(hints["destructiveHint"] is (name in WRITES), name + " destructiveHint")
-        check(hints["openWorldHint"] is (name in WRITES), name + " openWorldHint")
+        check(hints["openWorldHint"] is (name in WRITES or name == "check_domain"), name + " openWorldHint")
         check(hints.get("idempotentHint") is (name not in WRITES or name == "deploy_pod"), name + " idempotentHint")
         check(not re.search(r'"(?:plan|plan_slug|price_monthly_cents|trial_claim_url)"\s*:',
                             json.dumps(tool["outputSchema"])), name + " contains billing fields")
@@ -162,23 +209,34 @@ def check_package(root):
     covered = set()
     tested_writes = set()
     for case in cases["positive"]:
-        names = {n.strip() for n in case["tools_triggered"].split(",")}
-        check(names <= TOOLS.keys() and len(names & WRITES) <= 1, case["description"])
-        if names & WRITES:
-            check("get_pod" in names, "write case must verify the pod")
-            check(not names & tested_writes, "repeat write in reviewer cases")
-            tested_writes.update(names & WRITES)
+        calls = [n.strip() for n in case["tools_triggered"].split(",")]
+        names = set(calls)
+        check(len(calls) == len(names), "duplicate reviewer tool")
+        writes = names & WRITES
+        check(names <= TOOLS.keys(), case["description"])
+        if len(writes) > 1:
+            # A manual backup may precede a file update only with two decisions.
+            check(writes == {"create_backup", "deploy_pod"}
+                  and "list_backups" in names
+                  and calls.index("list_backups") < calls.index("create_backup") < calls.index("deploy_pod")
+                  and "separately" in case["prompt"] and "nonzero" in case["expected_behavior"],
+                  case["description"])
+        for write in writes:
+            check("get_pod" in names and calls.index("get_pod") < calls.index(write),
+                  "write case must verify the pod first")
+        check(not writes & tested_writes, "repeat write in reviewer cases")
+        tested_writes.update(writes)
         covered |= names
     check(covered == TOOLS.keys(), "missing positive coverage")
     check(all(not c.get("tools_triggered") for c in cases["negative"]), "unexpected negative call")
     skills = {p.parent.name: p.read_text() for p in (root / "skills").glob("*/SKILL.md")}
     read_skills = {
         "check-my-apps": {"list_pods", "get_pod", "list_domains", "list_backups"},
-        "fix-my-site": {"get_pod", "get_logs", "get_deployment", "list_files", "list_env_names", "list_databases"},
+        "fix-my-site": {"get_pod", "get_logs", "get_deployment", "list_files", "list_env_names", "list_databases", "get_pod_email"},
     }
     check(set(skills) == set(read_skills) | set(WRITE_SKILLS), "unexpected skills")
     for name, text in skills.items():
-        fields = {"pod_id", "deployment_id", "created_at", "replace_manual_backups"}
+        fields = {"pod_id", "deployment_id", "created_at", "replace_manual_backups", "dns_checked"}
         calls = set(re.findall(r"`([a-z]+_[a-z_]+)`", text)) - fields
         check(calls <= TOOLS.keys(), name + " references unavailable tools")
         if name in read_skills:
@@ -188,8 +246,12 @@ def check_package(root):
             expected = WRITE_SKILLS[name]
             check(calls & WRITES == {expected} and "get_pod" in calls and "`pod_id`" in text,
                   name + " must use the intended write and bind the target")
-            if expected in OPERATIONS:
+            if expected in OPERATIONS or expected in ADDITIONS:
                 check("`confirmed`" in text, "missing explicit action confirmation")
+            if name == "connect-domain":
+                check({"list_domains", "check_domain"} <= calls, "missing domain checks")
+            if name == "add-database":
+                check({"list_databases", "list_env_names"} <= calls, "missing database checks")
             if name == "back-up-app":
                 check("list_backups" in calls and "`replace_manual_backups`" in text
                       and "`created_at`" in text, "missing backup review, permission or tracking")
@@ -200,7 +262,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tools", type=Path, help="Sanitized tools/list response from the restricted server")
     parser.add_argument("--previous-tools", type=Path,
-                        help="Check the existing definitions against the ten-tool response")
+                        help="Check the existing definitions against the thirteen-tool response")
     args = parser.parse_args()
     if args.previous_tools and not args.tools:
         parser.error("--previous-tools requires --tools")
