@@ -100,17 +100,22 @@ The packages have independent manifests, skills and versions. Keep changes to on
 
 ### Check the OpenAI candidate
 
-Run `python3 scripts/check_openai_plugin.py` from the repository root to check the six skills, review cases, plugin identity and OAuth configuration. To check the thirteen tools, use a sanitized `tools/list` response. Keep credentials and server captures outside the repository.
+Run `python3 scripts/check_openai_plugin.py` from the repository root to check the eight skills, review cases, plugin identity and OAuth configuration. To check the seventeen tools, use a sanitized `tools/list` response. Keep credentials and server captures outside the repository.
 
 ```sh
 python3 scripts/check_openai_plugin.py --tools candidate.json
-python3 scripts/check_openai_plugin.py --tools candidate.json --previous-tools ten-tools.json
+python3 scripts/check_openai_plugin.py --tools candidate.json --previous-tools thirteen-tools.json
 python3 -m unittest discover -s scripts
 ```
 
-The optional comparison keeps the previous ten definitions stable apart from a correction to the backup history description. The new database check reports managed database types and recorded states. Restarting a running pod interrupts all its services. A manual backup can permanently replace older manual backups. Both actions require fresh confirmation and the original pod ID. Backup replacement needs separate agreement. Neither operation should be repeated automatically after a timeout.
+The optional comparison verifies that the previous thirteen definitions are unchanged. This candidate adds four operations for existing pods.
 
-Verify all three additions against a deployed build, fresh consent and the staged server scan before using this package. Earlier grants must retain their prior permissions. This candidate cannot provision resources or change plans.
+- Connect a domain after confirmation. The owner publishes the required DNS records. Once verified, the site can become public and some apps restart.
+- Check the DNS records of an attached domain. This read can query external nameservers. A live domain returns recorded status only.
+- Install PostgreSQL, MySQL or Redis on an eligible code project after confirmation. Adding the connection setting restarts the app. Check the service status and variable name separately.
+- Check transactional email status without sending mail, changing settings or exposing credentials.
+
+Before release, verify the deployed definitions, renewed consent, earlier grant restrictions and staged review results. Test on disposable apps with a controlled hostname and a connected Git branch. The backup and file update scenario requires two separate decisions. Stop before the upload unless the new backup succeeds. This connection cannot create pods or change plans.
 
 Use the [OpenAI submission guide](https://developers.openai.com/plugins/deploy/submission#stage-an-mcp-update) for staging. The server key remains `instapods`. The OAuth block in `mcp.json` follows OpenAI's submission format. The generic Agent Plugins 1.0 MCP schema rejects this server extension. Keep the implementation and package in sync, and verify the uploaded configuration before switching the connection.
 

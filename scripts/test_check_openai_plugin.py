@@ -20,11 +20,11 @@ class CandidateTests(unittest.TestCase):
     def test_candidate(self):
         checker.check_package(self.root)
 
-    def test_missing_backup_case(self):
+    def test_missing_file_list_case(self):
         data = json.loads(self.manifest.read_text())
         for case in data["extensions"]["com.openai"]["review"]["test_cases"]["positive"]:
             calls = case["tools_triggered"].split(", ")
-            case["tools_triggered"] = ", ".join(n for n in calls if n != "list_backups")
+            case["tools_triggered"] = ", ".join(n for n in calls if n != "list_files")
         self.manifest.write_text(json.dumps(data))
         with self.assertRaisesRegex(SystemExit, "missing positive coverage"):
             checker.check_package(self.root)
@@ -75,7 +75,7 @@ class CandidateTests(unittest.TestCase):
                 with self.subTest(name=name, flag=flag, bad=bad), self.assertRaisesRegex(SystemExit, "consent"):
                     checker.check_action_schema(name, {"properties": fields}, {})
 
-    def test_no_combined_writes(self):
+    def test_no_unrelated_writes(self):
         data = json.loads(self.manifest.read_text())
         cases = data["extensions"]["com.openai"]["review"]["test_cases"]["positive"]
         case = next(c for c in cases if "deploy_pod" in c["tools_triggered"])
@@ -84,11 +84,69 @@ class CandidateTests(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, case["description"][:10]):
             checker.check_package(self.root)
 
-    def test_unsafe_backup_description(self):
-        current = {"tools": [{"name": name} for name in checker.PREVIOUS]}
-        old = copy.deepcopy(current)
+    def test_previous_backup_definition_is_pinned(self):
+        current = {"tools": [{"name": name} for name in checker.TOOLS]}
+        old = {"tools": [{"name": name} for name in checker.PREVIOUS]}
         for tool in current["tools"]:
             if tool["name"] == "list_backups":
                 tool["description"] = "Backups from before this pod was created are not listed."
-        with self.assertRaisesRegex(SystemExit, "inherited history"):
+        with self.assertRaisesRegex(SystemExit, "list_backups differs from baseline"):
             checker.check_server(current, old)
+
+    def test_unverified_write(self):
+        data = json.loads(self.manifest.read_text())
+        cases = data["extensions"]["com.openai"]["review"]["test_cases"]["positive"]
+        case = next(c for c in cases if "deploy_pod" in c["tools_triggered"])
+        for calls, reason in [("deploy_pod, get_pod", "verify the pod first"),
+                              ("get_pod, deploy_pod, deploy_pod", "duplicate reviewer tool")]:
+            case["tools_triggered"] = calls
+            self.manifest.write_text(json.dumps(data))
+            with self.subTest(calls=calls), self.assertRaisesRegex(SystemExit, reason):
+                checker.check_package(self.root)
+
+    def test_separate_backup_and_deploy(self):
+        data = json.loads(self.manifest.read_text())
+        cases = data["extensions"]["com.openai"]["review"]["test_cases"]["positive"]
+        case = next(c for c in cases if "deploy_pod" in c["tools_triggered"])
+        for key, value in [("tools_triggered", "get_pod, list_files, list_backups, deploy_pod, create_backup"),
+                           ("prompt", "Do it all in one go."), ("expected_behavior", "Upload immediately.")]:
+            old = case[key]
+            case[key] = value
+            self.manifest.write_text(json.dumps(data))
+            with self.subTest(key=key), self.assertRaisesRegex(SystemExit, "Back up a static site"):
+                checker.check_package(self.root)
+            case[key] = old
+
+    def test_setup_skills_require_checks_and_consent(self):
+        for name, required in [("connect-domain", "check_domain"), ("add-database", "list_databases")]:
+            p = self.root / "skills" / name / "SKILL.md"
+            original = p.read_text()
+            for word in (required, "confirmed", "pod_id"):
+                p.write_text(original.replace("`" + word + "`", "omitted"))
+                with self.subTest(name=name, word=word), self.assertRaisesRegex(SystemExit, "missing|bind"):
+                    checker.check_package(self.root)
+
+    def test_minimal_email_status(self):
+        schema = {"properties": {"name": {"type": "string"}}}
+        fields = {k: {"type": "string"} for k in ("pod", "pod_id", "status", "detail")}
+        response = {"type": "object", "properties": fields, "required": list(fields)}
+        checker.check_setup_schema("get_pod_email", schema, response)
+        for extra in ("smtp_user", "recipient", "balance", "password"):
+            changed = copy.deepcopy(response)
+            changed["properties"][extra] = {"type": "string"}
+            with self.subTest(extra=extra), self.assertRaisesRegex(SystemExit, "unexpected output"):
+                checker.check_setup_schema("get_pod_email", schema, changed)
+
+    def test_setup_has_no_implicit_consent(self):
+        for name in ("add_database", "add_domain"):
+            fields = {k: {"type": "string"} for k in checker.ADDITIONS[name]}
+            fields["confirmed"] = {"type": "boolean", "default": True}
+            with self.subTest(name=name), self.assertRaisesRegex(SystemExit, "unexpected confirmed"):
+                checker.check_setup_schema(name, {"properties": fields}, {})
+
+    def test_database_engine_allowlist(self):
+        fields = {k: {"type": "string"} for k in checker.ADDITIONS["add_database"]}
+        fields["confirmed"] = {"type": "boolean"}
+        fields["type"]["enum"] = ["postgresql", "mysql", "redis", "unsupported"]
+        with self.assertRaisesRegex(SystemExit, "unexpected database engines"):
+            checker.check_setup_schema("add_database", {"properties": fields}, {})
