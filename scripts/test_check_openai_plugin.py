@@ -30,7 +30,7 @@ class CandidateTests(unittest.TestCase):
             checker.check_package(self.root)
 
     def test_read_only_skills(self):
-        for skill in ["check-my-apps", "fix-my-site"]:
+        for skill in ["check-my-apps", "fix-my-site", "find-app"]:
             file = self.root / "skills" / skill / "SKILL.md"
             original = file.read_text()
             with self.subTest(skill=skill), self.assertRaisesRegex(SystemExit, "must be read-only"):
@@ -169,3 +169,29 @@ class CandidateTests(unittest.TestCase):
                 self.assertIn(pod, case["prompt"])
                 self.assertNotIn("reviewer-demo-node", case["prompt"])
         self.assertNotIn("startup errors", str(cases).lower())
+
+    def test_feedback_counts_only(self):
+        fields = {k: {"type": "string"} for k in ("name", "pod_id")}
+        schema = {"properties": fields, "additionalProperties": False}
+        counts = {s: {"type": "integer"} for s in ("new", "read", "resolved")}
+        props = {"pod": {"type": "string"}, "pod_id": {"type": "string"}, "total": {"type": "integer"},
+                 "counts": {"type": "object", "properties": counts, "required": list(counts)}}
+        out = {"type": "object", "properties": props, "required": list(props)}
+        checker.check_discovery_schema("list_feedback", schema, out)
+        for extra in ("comment", "email", "share_url"):
+            changed = copy.deepcopy(out)
+            changed["properties"]["counts"]["properties"][extra] = {"type": "string"}
+            with self.subTest(extra=extra), self.assertRaisesRegex(SystemExit, "unexpected response"):
+                checker.check_discovery_schema("list_feedback", schema, changed)
+        del fields["pod_id"]
+        with self.assertRaisesRegex(SystemExit, "unexpected arguments"):
+            checker.check_discovery_schema("list_feedback", schema, out)
+
+    def test_catalog_filters(self):
+        schema = {"properties": {"query": {"type": "string", "maxLength": 500}},
+                  "additionalProperties": False}
+        with self.assertRaisesRegex(SystemExit, "query limit"):
+            checker.check_discovery_schema("list_apps", schema, {})
+        schema["properties"]["price"] = {"type": "string"}
+        with self.assertRaisesRegex(SystemExit, "unexpected arguments"):
+            checker.check_discovery_schema("list_apps", schema, {})

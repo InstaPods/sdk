@@ -30,14 +30,20 @@ OPERATIONS = {
     "restart_pod": {"name", "pod_id", "confirmed"},
     "create_backup": {"name", "pod_id", "confirmed"},
 }
-PREVIOUS = {**FIRST_TEN, **OPERATIONS}
 ADDITIONS = {
     "get_pod_email": {"name"},
     "check_domain": {"name", "domain"},
     "add_domain": {"name", "pod_id", "domain", "confirmed"},
     "add_database": {"name", "pod_id", "type", "confirmed"},
 }
-TOOLS = {**PREVIOUS, **ADDITIONS}
+PREVIOUS = {**FIRST_TEN, **OPERATIONS, **ADDITIONS}
+DISCOVERY = {
+    "list_apps": set(),
+    "list_presets": set(),
+    "list_regions": set(),
+    "list_feedback": {"name", "pod_id"},
+}
+TOOLS = {**PREVIOUS, **DISCOVERY}
 WRITE_SKILLS = {
     "deploy-app": "deploy_pod",
     "deploy-from-repo": "deploy_from_repo",
@@ -141,11 +147,49 @@ def check_setup_schema(name, schema, response):
         check(dns["notes"].get("items", {}).get("type") == "string", "unexpected DNS notes")
 
 
+def check_discovery_schema(name, schema, response):
+    inputs = schema.get("properties", {})
+    allowed = {"query"} if name == "list_apps" else DISCOVERY[name]
+    check(schema.get("additionalProperties") is False and set(inputs) == allowed
+          and all(f.get("type") == "string" for f in inputs.values()), name + " unexpected arguments")
+    if name == "list_apps":
+        check(inputs["query"].get("maxLength") == 100, "catalog query limit")
+
+    def fields(obj, expected, optional=()):
+        props = obj.get("properties", {})
+        check(obj.get("type") == "object"
+              and {k: v.get("type") for k, v in props.items()} == expected
+              and set(obj.get("required", ())) == expected.keys() - set(optional),
+              name + " unexpected response fields")
+        return props
+
+    if name == "list_feedback":
+        props = fields(response, {"pod": "string", "pod_id": "string", "total": "integer", "counts": "object"})
+        fields(props["counts"], dict.fromkeys(("new", "read", "resolved"), "integer"))
+        return
+
+    key = name.removeprefix("list_")
+    top = {key: "array", "count": "integer"}
+    if name == "list_apps":
+        top.update({"total": "integer", "note": "string"})
+    items = fields(response, top, optional={"note"})[key].get("items", {})
+    shape = {
+        "list_apps": {"slug": "string", "name": "string", "purpose": "string",
+                      "category": "string", "alternative_to": "array"},
+        "list_presets": {"preset": "string", "name": "string", "runs": "string",
+                         "identified_by": "array", "accepts_files": "boolean"},
+        "list_regions": {"slug": "string", "area": "string"},
+    }
+    for prop in fields(items, shape[name]).values():
+        if prop["type"] == "array":
+            check(prop.get("items", {}).get("type") == "string", name + " unexpected item type")
+
+
 def check_server(payload, baseline=None):
     tools = tool_map(payload)
     if baseline is not None:
         original = tool_map(baseline)
-        check(original.keys() == PREVIOUS.keys(), "expected the previous thirteen-tool baseline")
+        check(original.keys() == PREVIOUS.keys(), "expected the previous seventeen-tool baseline")
         for name, tool in original.items():
             check(tools.get(name) == tool, name + " differs from baseline")
     check(tools.keys() == TOOLS.keys(), "unexpected or missing tools on restricted route")
@@ -169,6 +213,8 @@ def check_server(payload, baseline=None):
         if name in WRITES or name in OPERATIONS:
             optional = {"replace_manual_backups"} if name == "create_backup" else set()
             check(inputs == required | optional, name + " unexpected arguments")
+        if name in DISCOVERY:
+            check_discovery_schema(name, schema, tool.get("outputSchema", {}))
         if name in ADDITIONS:
             check_setup_schema(name, schema, tool.get("outputSchema", {}))
         if name == "list_databases":
@@ -227,11 +273,17 @@ def check_package(root):
         check(not writes & tested_writes, "repeat write in reviewer cases")
         tested_writes.update(writes)
         covered |= names
-    check(covered == TOOLS.keys(), "missing positive coverage")
+    # Keep the two standalone discovery questions outside the five imported
+    # review cases. Neither requires a write or an account inventory.
+    extra = json.loads(Path(__file__).with_name("openai-discovery-cases.json").read_text())
+    check(len(extra) == 2 and {c["tools_triggered"] for c in extra} == {"list_apps", "list_regions"}
+          and all(c["prompt"] and c["expected_behavior"] for c in extra), "discovery cases")
+    check(covered | {c["tools_triggered"] for c in extra} == TOOLS.keys(), "missing positive coverage")
     check(all(not c.get("tools_triggered") for c in cases["negative"]), "unexpected negative call")
     skills = {p.parent.name: p.read_text() for p in (root / "skills").glob("*/SKILL.md")}
     read_skills = {
-        "check-my-apps": {"list_pods", "get_pod", "list_domains", "list_backups"},
+        "find-app": {"list_apps", "list_presets", "list_regions", "list_pods", "get_pod"},
+        "check-my-apps": {"list_pods", "get_pod", "list_domains", "list_backups", "list_feedback"},
         "fix-my-site": {"get_pod", "get_logs", "get_deployment", "list_files", "list_env_names", "list_databases", "get_pod_email"},
     }
     check(set(skills) == set(read_skills) | set(WRITE_SKILLS), "unexpected skills")
@@ -241,6 +293,8 @@ def check_package(root):
         check(calls <= TOOLS.keys(), name + " references unavailable tools")
         if name in read_skills:
             check(not calls & WRITES, name + " must be read-only")
+            if name == "check-my-apps":
+                check("`pod_id`" in text, "feedback must bind the original pod")
             check(read_skills[name] <= calls, name + " is missing a required read")
         else:
             expected = WRITE_SKILLS[name]
@@ -262,7 +316,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tools", type=Path, help="Sanitized tools/list response from the restricted server")
     parser.add_argument("--previous-tools", type=Path,
-                        help="Check the existing definitions against the thirteen-tool response")
+                        help="Check the existing definitions against the seventeen-tool response")
     args = parser.parse_args()
     if args.previous_tools and not args.tools:
         parser.error("--previous-tools requires --tools")

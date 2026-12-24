@@ -1,0 +1,12 @@
+[
+  {
+    "prompt": "Which self-hosted apps in the InstaPods catalog can monitor website uptime? Is Uptime Kuma one of them?",
+    "tools_triggered": "list_apps",
+    "expected_behavior": "Find the named app and distinguish direct matches from category suggestions. Explain its purpose without implying installation or changing a site."
+  },
+  {
+    "prompt": "Which hosting regions does InstaPods serve?",
+    "tools_triggered": "list_regions",
+    "expected_behavior": "Report the broad service areas returned. Do not infer exact location, available capacity, placement or migration."
+  }
+]
